@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 374" width="980" height="374" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="codexBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b4b59"/>
+      <stop offset="100%" stop-color="#05252e"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e4a58"/>
+      <stop offset="100%" stop-color="#072c36"/>
+    </linearGradient>
+    <linearGradient id="sandTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff9e8"/>
+      <stop offset="100%" stop-color="#efdfbc"/>
+    </linearGradient>
+    <linearGradient id="pathTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c7eed9"/>
+      <stop offset="100%" stop-color="#e3f5df"/>
+    </linearGradient>
+    <linearGradient id="seaTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3fafb"/>
+      <stop offset="100%" stop-color="#9fe0eb"/>
+    </linearGradient>
+    <radialGradient id="oceanPool" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4dd0e1"/>
+      <stop offset="100%" stop-color="#14758a"/>
+    </radialGradient>
+    <pattern id="blockStripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="8" height="8" fill="#33483e"/>
+      <rect width="3.2" height="8" fill="#486356"/>
+    </pattern>
+    <radialGradient id="shellBase" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#53d6a4"/>
+      <stop offset="65%" stop-color="#1b7e62"/>
+      <stop offset="100%" stop-color="#0e5240"/>
+    </radialGradient>
+    <radialGradient id="turtleSkin" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#6ae3b5"/>
+      <stop offset="100%" stop-color="#1d8565"/>
+    </radialGradient>
+    <radialGradient id="diamondGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd970" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffd970" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe79e"/>
+      <stop offset="100%" stop-color="#e88a1e"/>
+    </linearGradient>
+    <linearGradient id="goldStar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe47a"/>
+      <stop offset="100%" stop-color="#e0891b"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="374" rx="24" fill="url(#codexBg)"/>
+  <rect x="8" y="8" width="964" height="358" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.1"/>
+
+  <text x="24" y="34" font-size="11.5" font-weight="850" fill="#5ce0b8" letter-spacing="1.6">ISOMETRIC TILE CODEX &amp; STAR RANKING SYSTEM</text>
+
+  <g transform="translate(22,52)">
+      <rect x="0" y="4" width="176" height="178" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="176" height="176" rx="18" fill="url(#cardBg)" stroke="#246370" stroke-width="1.2"/>
+      <rect x="42" y="14" width="92" height="18" rx="9" fill="#07313b" stroke="#3cd09c" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="9.2" font-weight="850" fill="#3cd09c" letter-spacing="0.9">START</text>
+      <polygon points="56.72,77.0 88.0,92.64 88.0,104.64 56.72,89.0" fill="#92cfb3" stroke="#539175" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,92.64 119.28,77.0 119.28,89.0 88.0,104.64" fill="#6db092" stroke="#539175" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,61.36 119.28,77.0 88.0,92.64 56.72,77.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.9" stroke-linejoin="round"/>
+      <ellipse cx="88.0" cy="76.5" rx="14" ry="7.5" fill="#138078" stroke="#c5ece2" stroke-width="2"/>
+      <g transform="translate(88.0,67.5) scale(0.96)">
+      <ellipse cx="0" cy="11" rx="14" ry="7" fill="#062e29" opacity="0.35"/>
+      <!-- Flippers -->
+      <ellipse cx="-11" cy="2" rx="6" ry="3.4" transform="rotate(-25 -11 2)" fill="#2a9d76" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="11" cy="2" rx="6" ry="3.4" transform="rotate(25 11 2)" fill="#1f8562" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="-8" cy="9" rx="4.5" ry="2.6" transform="rotate(20 -8 9)" fill="#218c68" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="8" cy="9" rx="4.5" ry="2.6" transform="rotate(-20 8 9)" fill="#186e51" stroke="#0c4d3e" stroke-width="1"/>
+      <!-- Head (looking front-right toward trail) -->
+      <ellipse cx="1" cy="-9" rx="5.5" ry="5.2" fill="url(#turtleSkin)" stroke="#0d5241" stroke-width="1"/>
+      <circle cx="-1.3" cy="-10.5" r="1.2" fill="#0d2b24"/>
+      <circle cx="3.2" cy="-10.5" r="1.2" fill="#0d2b24"/>
+      <circle cx="-1.6" cy="-11" r="0.45" fill="#ffffff"/>
+      <circle cx="2.9" cy="-11" r="0.45" fill="#ffffff"/>
+      <!-- 3D Domed Shell -->
+      <ellipse cx="0" cy="1" rx="10.5" ry="9" fill="url(#shellBase)" stroke="#0b4638" stroke-width="1.2"/>
+      <polygon points="0,-5 5,-2 4,4 -4,4 -5,-2" fill="#2fb386" opacity="0.65" stroke="#0e5947" stroke-width="0.8"/>
+      <ellipse cx="-3" cy="-2.5" rx="3.5" ry="2" fill="#a8f5d6" opacity="0.42"/>
+    </g>
+      <text x="88" y="144" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fffaf0">Sea Turtle</text>
+      <text x="88" y="162" text-anchor="middle" font-size="11" fill="#9bc7cf">Route origin tile</text>
+    </g>
+  <g transform="translate(212,52)">
+      <rect x="0" y="4" width="176" height="178" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="176" height="176" rx="18" fill="url(#cardBg)" stroke="#246370" stroke-width="1.2"/>
+      <rect x="42" y="14" width="92" height="18" rx="9" fill="#07313b" stroke="#efd8aa" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="9.2" font-weight="850" fill="#efd8aa" letter-spacing="0.9">SANDY</text>
+      <polygon points="56.72,77.0 88.0,92.64 88.0,104.64 56.72,89.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,92.64 119.28,77.0 119.28,89.0 88.0,104.64" fill="#c4ae81" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,61.36 119.28,77.0 88.0,92.64 56.72,77.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+      <text x="88" y="144" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fffaf0">Open Trail</text>
+      <text x="88" y="162" text-anchor="middle" font-size="11" fill="#9bc7cf">Single-visit step</text>
+    </g>
+  <g transform="translate(402,52)">
+      <rect x="0" y="4" width="176" height="178" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="176" height="176" rx="18" fill="url(#cardBg)" stroke="#246370" stroke-width="1.2"/>
+      <rect x="42" y="14" width="92" height="18" rx="9" fill="#07313b" stroke="#789989" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="9.2" font-weight="850" fill="#789989" letter-spacing="0.9">BLOCKED</text>
+      <polygon points="56.72,63.0 88.0,78.64 88.0,100.64 56.72,85.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,78.64 119.28,63.0 119.28,85.0 88.0,100.64" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,47.36 119.28,63.0 88.0,78.64 56.72,63.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+      <text x="88" y="144" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fffaf0">Reef Rock</text>
+      <text x="88" y="162" text-anchor="middle" font-size="11" fill="#9bc7cf">Impassable barrier</text>
+    </g>
+  <g transform="translate(592,52)">
+      <rect x="0" y="4" width="176" height="178" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="176" height="176" rx="18" fill="url(#cardBg)" stroke="#246370" stroke-width="1.2"/>
+      <rect x="42" y="14" width="92" height="18" rx="9" fill="#07313b" stroke="#ffc877" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="9.2" font-weight="850" fill="#ffc877" letter-spacing="0.9">CHECKPOINT</text>
+      <polygon points="56.72,77.0 88.0,92.64 88.0,104.64 56.72,89.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,92.64 119.28,77.0 119.28,89.0 88.0,104.64" fill="#c4ae81" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,61.36 119.28,77.0 88.0,92.64 56.72,77.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.9" stroke-linejoin="round"/>
+      <g transform="translate(88.0,65.0) scale(0.88)">
+      <ellipse cx="0" cy="16" rx="11" ry="5" fill="#9a5209" opacity="0.32"/>
+      <!-- Glow aura -->
+      <circle cx="0" cy="-2" r="15" fill="url(#diamondGlow)" opacity="0.55"/>
+      <!-- Back/side facets -->
+      <polygon points="0,-16 11,-3 0,11 -11,-3" fill="url(#amberTop)" stroke="#8c4706" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Left facet -->
+      <polygon points="0,-16 -11,-3 0,-1" fill="#ffe7a3" opacity="0.9"/>
+      <!-- Right facet -->
+      <polygon points="0,-16 11,-3 0,-1" fill="#f39c2b" opacity="0.85"/>
+      <!-- Lower left -->
+      <polygon points="-11,-3 0,-1 0,11" fill="#f5b342" opacity="0.9"/>
+      <!-- Lower right -->
+      <polygon points="11,-3 0,-1 0,11" fill="#c76b0e" opacity="0.9"/>
+      <!-- Specular glint -->
+      <polygon points="0,-13 -4,-3 0,-2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="-6" cy="-11" r="1.4" fill="#fff7d6"/>
+      <circle cx="8" cy="-9" r="1.1" fill="#ffe49e"/>
+    </g>
+      <text x="88" y="144" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fffaf0">Amber ◆</text>
+      <text x="88" y="162" text-anchor="middle" font-size="11" fill="#9bc7cf">Mandatory stop</text>
+    </g>
+  <g transform="translate(782,52)">
+      <rect x="0" y="4" width="176" height="178" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="176" height="176" rx="18" fill="url(#cardBg)" stroke="#246370" stroke-width="1.2"/>
+      <rect x="42" y="14" width="92" height="18" rx="9" fill="#07313b" stroke="#7de4f2" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="9.2" font-weight="850" fill="#7de4f2" letter-spacing="0.9">GOAL</text>
+      <polygon points="56.72,77.0 88.0,92.64 88.0,104.64 56.72,89.0" fill="#85c7d4" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,92.64 119.28,77.0 119.28,89.0 88.0,104.64" fill="#5aa6b5" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="88.0,61.36 119.28,77.0 88.0,92.64 56.72,77.0" fill="url(#seaTileTop)" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+      <g transform="translate(88.0,77.0) scale(0.92)">
+      <ellipse cx="0" cy="1" rx="16" ry="8.5" fill="url(#oceanPool)" stroke="#62c4d4" stroke-width="1.1"/>
+      <path d="M-10,1 Q-5,-4 0,0 T10,-1" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+      <path d="M-7,5 Q-2,2 3,4.5 T9,3" fill="none" stroke="#d9fbff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    </g>
+      <text x="88" y="144" text-anchor="middle" font-size="14.5" font-weight="800" fill="#fffaf0">Open Sea</text>
+      <text x="88" y="162" text-anchor="middle" font-size="11" fill="#9bc7cf">Final destination</text>
+    </g>
+  <g transform="translate(22,250)">
+      <rect x="0" y="4" width="304" height="100" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="304" height="98" rx="18" fill="url(#cardBg)" stroke="#ffd970" stroke-opacity="0.45" stroke-width="1.2"/>
+      <polygon points="34.0,22.5 37.06,29.79 44.94,30.45 38.95,35.61 40.76,43.3 34.0,39.2 27.24,43.3 29.05,35.61 23.06,30.45 30.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="34.0,26.76 35.71,30.84 40.12,31.21 36.77,34.1 37.79,38.41 34.0,36.11 30.21,38.41 31.23,34.1 27.88,31.21 32.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <polygon points="62.0,22.5 65.06,29.79 72.94,30.45 66.95,35.61 68.76,43.3 62.0,39.2 55.24,43.3 57.05,35.61 51.06,30.45 58.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="62.0,26.76 63.71,30.84 68.12,31.21 64.77,34.1 65.79,38.41 62.0,36.11 58.21,38.41 59.23,34.1 55.88,31.21 60.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <polygon points="90.0,22.5 93.06,29.79 100.94,30.45 94.95,35.61 96.76,43.3 90.0,39.2 83.24,43.3 85.05,35.61 79.06,30.45 86.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="90.0,26.76 91.71,30.84 96.12,31.21 92.77,34.1 93.79,38.41 90.0,36.11 86.21,38.41 87.23,34.1 83.88,31.21 88.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <rect x="122" y="22" width="166" height="22" rx="11" fill="#2f573d" stroke="#ffd970" stroke-opacity="0.5"/>
+      <text x="205" y="36.5" text-anchor="middle" font-size="9.8" font-weight="800" fill="#ffd970" font-family="'SF Mono', Menlo, Consolas, monospace">moves === optimal</text>
+      <text x="22" y="68" font-size="13.5" font-weight="850" fill="#fffaf0" letter-spacing="0.3">3 STARS · OPTIMAL</text>
+      <text x="22" y="85" font-size="11.5" fill="#9bc7cf">Exact Shortest Route</text>
+    </g>
+  <g transform="translate(338,250)">
+      <rect x="0" y="4" width="304" height="100" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="304" height="98" rx="18" fill="url(#cardBg)" stroke="#7de4f2" stroke-opacity="0.45" stroke-width="1.2"/>
+      <polygon points="34.0,22.5 37.06,29.79 44.94,30.45 38.95,35.61 40.76,43.3 34.0,39.2 27.24,43.3 29.05,35.61 23.06,30.45 30.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="34.0,26.76 35.71,30.84 40.12,31.21 36.77,34.1 37.79,38.41 34.0,36.11 30.21,38.41 31.23,34.1 27.88,31.21 32.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <polygon points="62.0,22.5 65.06,29.79 72.94,30.45 66.95,35.61 68.76,43.3 62.0,39.2 55.24,43.3 57.05,35.61 51.06,30.45 58.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="62.0,26.76 63.71,30.84 68.12,31.21 64.77,34.1 65.79,38.41 62.0,36.11 58.21,38.41 59.23,34.1 55.88,31.21 60.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <polygon points="90.0,22.5 93.06,29.79 100.94,30.45 94.95,35.61 96.76,43.3 90.0,39.2 83.24,43.3 85.05,35.61 79.06,30.45 86.94,29.79" fill="#163f4a" stroke="#2d6a78" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="122" y="22" width="166" height="22" rx="11" fill="#174857" stroke="#7de4f2" stroke-opacity="0.5"/>
+      <text x="205" y="36.5" text-anchor="middle" font-size="9.8" font-weight="800" fill="#7de4f2" font-family="'SF Mono', Menlo, Consolas, monospace">moves ≤ optimal + 2</text>
+      <text x="22" y="68" font-size="13.5" font-weight="850" fill="#fffaf0" letter-spacing="0.3">2 STARS · SWIFT SCOUT</text>
+      <text x="22" y="85" font-size="11.5" fill="#9bc7cf">Within +2 Moves</text>
+    </g>
+  <g transform="translate(654,250)">
+      <rect x="0" y="4" width="304" height="100" rx="18" fill="#031a20"/>
+      <rect x="0" y="0" width="304" height="98" rx="18" fill="url(#cardBg)" stroke="#f2a270" stroke-opacity="0.45" stroke-width="1.2"/>
+      <polygon points="34.0,22.5 37.06,29.79 44.94,30.45 38.95,35.61 40.76,43.3 34.0,39.2 27.24,43.3 29.05,35.61 23.06,30.45 30.94,29.79" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="34.0,26.76 35.71,30.84 40.12,31.21 36.77,34.1 37.79,38.41 34.0,36.11 30.21,38.41 31.23,34.1 27.88,31.21 32.29,30.84" fill="#fff2b5" opacity="0.45"/>
+      <polygon points="62.0,22.5 65.06,29.79 72.94,30.45 66.95,35.61 68.76,43.3 62.0,39.2 55.24,43.3 57.05,35.61 51.06,30.45 58.94,29.79" fill="#163f4a" stroke="#2d6a78" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="90.0,22.5 93.06,29.79 100.94,30.45 94.95,35.61 96.76,43.3 90.0,39.2 83.24,43.3 85.05,35.61 79.06,30.45 86.94,29.79" fill="#163f4a" stroke="#2d6a78" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="122" y="22" width="166" height="22" rx="11" fill="#42332a" stroke="#f2a270" stroke-opacity="0.5"/>
+      <text x="205" y="36.5" text-anchor="middle" font-size="9.8" font-weight="800" fill="#f2a270" font-family="'SF Mono', Menlo, Consolas, monospace">Completed before 00:00</text>
+      <text x="22" y="68" font-size="13.5" font-weight="850" fill="#fffaf0" letter-spacing="0.3">1 STAR · ISLAND CLEAR</text>
+      <text x="22" y="85" font-size="11.5" fill="#9bc7cf">Any Valid Finish</text>
+    </g>
+</svg>

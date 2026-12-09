@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 510" width="980" height="510" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="bgLagoon" cx="35%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#147380"/>
+      <stop offset="55%" stop-color="#093f4c"/>
+      <stop offset="100%" stop-color="#05232b"/>
+    </radialGradient>
+    <linearGradient id="hudCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c4856" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#062b34" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="trayTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dfca9f"/>
+      <stop offset="100%" stop-color="#c3ab7b"/>
+    </linearGradient>
+    <linearGradient id="sandTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff9e8"/>
+      <stop offset="100%" stop-color="#efdfbc"/>
+    </linearGradient>
+    <linearGradient id="pathTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c7eed9"/>
+      <stop offset="100%" stop-color="#e3f5df"/>
+    </linearGradient>
+    <linearGradient id="seaTileTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3fafb"/>
+      <stop offset="100%" stop-color="#9fe0eb"/>
+    </linearGradient>
+    <radialGradient id="oceanPool" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#4dd0e1"/>
+      <stop offset="100%" stop-color="#14758a"/>
+    </radialGradient>
+    <pattern id="blockStripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="8" height="8" fill="#33483e"/>
+      <rect width="3.2" height="8" fill="#486356"/>
+    </pattern>
+    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3cd09c"/>
+      <stop offset="50%" stop-color="#1ca17b"/>
+      <stop offset="100%" stop-color="#0e7d69"/>
+    </linearGradient>
+    <radialGradient id="shellBase" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#53d6a4"/>
+      <stop offset="65%" stop-color="#1b7e62"/>
+      <stop offset="100%" stop-color="#0e5240"/>
+    </radialGradient>
+    <radialGradient id="turtleSkin" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#6ae3b5"/>
+      <stop offset="100%" stop-color="#1d8565"/>
+    </radialGradient>
+    <radialGradient id="diamondGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd970" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffd970" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amberTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe79e"/>
+      <stop offset="100%" stop-color="#e88a1e"/>
+    </linearGradient>
+    <linearGradient id="goldStar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe47a"/>
+      <stop offset="100%" stop-color="#e0891b"/>
+    </linearGradient>
+    <filter id="blurSoft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0" y="0" width="980" height="510" rx="26" fill="url(#bgLagoon)"/>
+  <rect x="10" y="10" width="960" height="490" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Subtle Ocean Caustic Rings -->
+  <circle cx="310" cy="270" r="190" fill="none" stroke="#7de4f2" stroke-opacity="0.06" stroke-width="1.2"/>
+  <circle cx="310" cy="270" r="245" fill="none" stroke="#7de4f2" stroke-opacity="0.04" stroke-width="1.2"/>
+
+  <!-- Top Left Mini Badge -->
+  <rect x="28" y="26" width="248" height="28" rx="14" fill="#07313b" stroke="#2c7a88" stroke-width="1"/>
+  <circle cx="44" cy="40" r="4.5" fill="#3cd09c"/>
+  <text x="56" y="44" font-size="11" font-weight="800" fill="#bceee2" letter-spacing="1.2">3D TACTICAL BOARD PREVIEW</text>
+
+  <!-- 3D Isometric Board -->
+  <g>
+    <polygon points="310.0,170.5 567.28,304.5 310.0,438.5 52.72,304.5" fill="#021921" opacity="0.55" filter="url(#blurSoft)"/>
+    <polygon points="52.72,253.0 310.0,387.0 310.0,409.0 52.72,275.0" fill="#8b7854" stroke="#53462f" stroke-width="1"/>
+    <polygon points="310.0,387.0 567.28,253.0 567.28,275.0 310.0,409.0" fill="#6e5d3f" stroke="#53462f" stroke-width="1"/>
+    <polygon points="310.0,119.0 567.28,253.0 310.0,387.0 52.72,253.0" fill="url(#trayTop)" stroke="#b39c73" stroke-width="1.2"/>
+    <polygon points="267.76,142.0 310.0,164.0 310.0,175.0 267.76,153.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="310.0,164.0 352.24,142.0 352.24,153.0 310.0,175.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="310.0,120.0 352.24,142.0 310.0,164.0 267.76,142.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="315.76,167.0 358.0,189.0 358.0,200.0 315.76,178.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,189.0 400.24,167.0 400.24,178.0 358.0,200.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,145.0 400.24,167.0 358.0,189.0 315.76,167.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="219.76,167.0 262.0,189.0 262.0,200.0 219.76,178.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,189.0 304.24,167.0 304.24,178.0 262.0,200.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,145.0 304.24,167.0 262.0,189.0 219.76,167.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="363.76,192.0 406.0,214.0 406.0,225.0 363.76,203.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="406.0,214.0 448.24,192.0 448.24,203.0 406.0,225.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="406.0,170.0 448.24,192.0 406.0,214.0 363.76,192.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="267.76,182.0 310.0,204.0 310.0,225.0 267.76,203.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,204.0 352.24,182.0 352.24,203.0 310.0,225.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,160.0 352.24,182.0 310.0,204.0 267.76,182.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="171.76,192.0 214.0,214.0 214.0,225.0 171.76,203.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="214.0,214.0 256.24,192.0 256.24,203.0 214.0,225.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="214.0,170.0 256.24,192.0 214.0,214.0 171.76,192.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="411.76,217.0 454.0,239.0 454.0,250.0 411.76,228.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="454.0,239.0 496.24,217.0 496.24,228.0 454.0,250.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="454.0,195.0 496.24,217.0 454.0,239.0 411.76,217.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="315.76,207.0 358.0,229.0 358.0,250.0 315.76,228.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="358.0,229.0 400.24,207.0 400.24,228.0 358.0,250.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="358.0,185.0 400.24,207.0 358.0,229.0 315.76,207.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="219.76,217.0 262.0,239.0 262.0,250.0 219.76,228.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,239.0 304.24,217.0 304.24,228.0 262.0,250.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,195.0 304.24,217.0 262.0,239.0 219.76,217.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="123.76,217.0 166.0,239.0 166.0,250.0 123.76,228.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="166.0,239.0 208.24,217.0 208.24,228.0 166.0,250.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="166.0,195.0 208.24,217.0 166.0,239.0 123.76,217.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="459.76,242.0 502.0,264.0 502.0,275.0 459.76,253.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="502.0,264.0 544.24,242.0 544.24,253.0 502.0,275.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="502.0,220.0 544.24,242.0 502.0,264.0 459.76,242.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="363.76,232.0 406.0,254.0 406.0,275.0 363.76,253.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="406.0,254.0 448.24,232.0 448.24,253.0 406.0,275.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="406.0,210.0 448.24,232.0 406.0,254.0 363.76,232.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="267.76,242.0 310.0,264.0 310.0,275.0 267.76,253.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="310.0,264.0 352.24,242.0 352.24,253.0 310.0,275.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="310.0,220.0 352.24,242.0 310.0,264.0 267.76,242.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="171.76,232.0 214.0,254.0 214.0,275.0 171.76,253.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="214.0,254.0 256.24,232.0 256.24,253.0 214.0,275.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="214.0,210.0 256.24,232.0 214.0,254.0 171.76,232.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="75.76,242.0 118.0,264.0 118.0,275.0 75.76,253.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="118.0,264.0 160.24,242.0 160.24,253.0 118.0,275.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="118.0,220.0 160.24,242.0 118.0,264.0 75.76,242.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="411.76,267.0 454.0,289.0 454.0,300.0 411.76,278.0" fill="#e2cfa7" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="454.0,289.0 496.24,267.0 496.24,278.0 454.0,300.0" fill="#c4ae81" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="454.0,245.0 496.24,267.0 454.0,289.0 411.76,267.0" fill="url(#sandTileTop)" stroke="#a99367" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="315.76,267.0 358.0,289.0 358.0,300.0 315.76,278.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,289.0 400.24,267.0 400.24,278.0 358.0,300.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,245.0 400.24,267.0 358.0,289.0 315.76,267.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="219.76,267.0 262.0,289.0 262.0,300.0 219.76,278.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,289.0 304.24,267.0 304.24,278.0 262.0,300.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="262.0,245.0 304.24,267.0 262.0,289.0 219.76,267.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="123.76,267.0 166.0,289.0 166.0,300.0 123.76,278.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="166.0,289.0 208.24,267.0 208.24,278.0 166.0,300.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="166.0,245.0 208.24,267.0 166.0,289.0 123.76,267.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="363.76,292.0 406.0,314.0 406.0,325.0 363.76,303.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="406.0,314.0 448.24,292.0 448.24,303.0 406.0,325.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="406.0,270.0 448.24,292.0 406.0,314.0 363.76,292.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="267.76,282.0 310.0,304.0 310.0,325.0 267.76,303.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,304.0 352.24,282.0 352.24,303.0 310.0,325.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,260.0 352.24,282.0 310.0,304.0 267.76,282.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="171.76,292.0 214.0,314.0 214.0,325.0 171.76,303.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="214.0,314.0 256.24,292.0 256.24,303.0 214.0,325.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="214.0,270.0 256.24,292.0 214.0,314.0 171.76,292.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="315.76,317.0 358.0,339.0 358.0,350.0 315.76,328.0" fill="#92cfb3" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,339.0 400.24,317.0 400.24,328.0 358.0,350.0" fill="#6db092" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="358.0,295.0 400.24,317.0 358.0,339.0 315.76,317.0" fill="url(#pathTileTop)" stroke="#539175" stroke-width="0.8" stroke-linejoin="round"/>
+    <polygon points="219.76,307.0 262.0,329.0 262.0,350.0 219.76,328.0" fill="#283a32" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="262.0,329.0 304.24,307.0 304.24,328.0 262.0,350.0" fill="#1b2822" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="262.0,285.0 304.24,307.0 262.0,329.0 219.76,307.0" fill="url(#blockStripes)" stroke="#141e1a" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="267.76,342.0 310.0,364.0 310.0,375.0 267.76,353.0" fill="#85c7d4" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,364.0 352.24,342.0 352.24,353.0 310.0,375.0" fill="#5aa6b5" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="310.0,320.0 352.24,342.0 310.0,364.0 267.76,342.0" fill="url(#seaTileTop)" stroke="#478d9c" stroke-width="0.9" stroke-linejoin="round"/>
+    <g transform="translate(310.0,342.0) scale(1.05)">
+      <ellipse cx="0" cy="1" rx="16" ry="8.5" fill="url(#oceanPool)" stroke="#62c4d4" stroke-width="1.1"/>
+      <path d="M-10,1 Q-5,-4 0,0 T10,-1" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+      <path d="M-7,5 Q-2,2 3,4.5 T9,3" fill="none" stroke="#d9fbff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <ellipse cx="310.0" cy="141.5" rx="15" ry="8" fill="#138078" stroke="#c5ece2" stroke-width="2.5"/>
+    <path d="M 310.0,141.5 L 262.0,166.5 L 214.0,191.5 L 166.0,216.5 L 118.0,241.5 L 166.0,266.5 L 214.0,291.5 L 262.0,266.5 L 310.0,241.5 L 358.0,266.5 L 406.0,291.5 L 358.0,316.5 L 310.0,341.5" fill="none" stroke="#0b473a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+    <path d="M 310.0,140.0 L 262.0,165.0 L 214.0,190.0 L 166.0,215.0 L 118.0,240.0 L 166.0,265.0 L 214.0,290.0 L 262.0,265.0 L 310.0,240.0 L 358.0,265.0 L 406.0,290.0 L 358.0,315.0 L 310.0,340.0" fill="none" stroke="#085944" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 310.0,140.0 L 262.0,165.0 L 214.0,190.0 L 166.0,215.0 L 118.0,240.0 L 166.0,265.0 L 214.0,290.0 L 262.0,265.0 L 310.0,240.0 L 358.0,265.0 L 406.0,290.0 L 358.0,315.0 L 310.0,340.0" fill="none" stroke="url(#ribbonGrad)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 310.0,140.0 L 262.0,165.0 L 214.0,190.0 L 166.0,215.0 L 118.0,240.0 L 166.0,265.0 L 214.0,290.0 L 262.0,265.0 L 310.0,240.0 L 358.0,265.0 L 406.0,290.0 L 358.0,315.0 L 310.0,340.0" fill="none" stroke="#9bf7d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+    <g transform="translate(310.0,131.0) scale(1.08)">
+      <ellipse cx="0" cy="11" rx="14" ry="7" fill="#062e29" opacity="0.35"/>
+      <!-- Flippers -->
+      <ellipse cx="-11" cy="2" rx="6" ry="3.4" transform="rotate(-25 -11 2)" fill="#2a9d76" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="11" cy="2" rx="6" ry="3.4" transform="rotate(25 11 2)" fill="#1f8562" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="-8" cy="9" rx="4.5" ry="2.6" transform="rotate(20 -8 9)" fill="#218c68" stroke="#0c4d3e" stroke-width="1"/>
+      <ellipse cx="8" cy="9" rx="4.5" ry="2.6" transform="rotate(-20 8 9)" fill="#186e51" stroke="#0c4d3e" stroke-width="1"/>
+      <!-- Head (looking front-right toward trail) -->
+      <ellipse cx="1" cy="-9" rx="5.5" ry="5.2" fill="url(#turtleSkin)" stroke="#0d5241" stroke-width="1"/>
+      <circle cx="-1.3" cy="-10.5" r="1.2" fill="#0d2b24"/>
+      <circle cx="3.2" cy="-10.5" r="1.2" fill="#0d2b24"/>
+      <circle cx="-1.6" cy="-11" r="0.45" fill="#ffffff"/>
+      <circle cx="2.9" cy="-11" r="0.45" fill="#ffffff"/>
+      <!-- 3D Domed Shell -->
+      <ellipse cx="0" cy="1" rx="10.5" ry="9" fill="url(#shellBase)" stroke="#0b4638" stroke-width="1.2"/>
+      <polygon points="0,-5 5,-2 4,4 -4,4 -5,-2" fill="#2fb386" opacity="0.65" stroke="#0e5947" stroke-width="0.8"/>
+      <ellipse cx="-3" cy="-2.5" rx="3.5" ry="2" fill="#a8f5d6" opacity="0.42"/>
+    </g>
+    <g transform="translate(262.0,153.0) scale(0.92)">
+      <ellipse cx="0" cy="16" rx="11" ry="5" fill="#9a5209" opacity="0.32"/>
+      <!-- Glow aura -->
+      <circle cx="0" cy="-2" r="15" fill="url(#diamondGlow)" opacity="0.55"/>
+      <!-- Back/side facets -->
+      <polygon points="0,-16 11,-3 0,11 -11,-3" fill="url(#amberTop)" stroke="#8c4706" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Left facet -->
+      <polygon points="0,-16 -11,-3 0,-1" fill="#ffe7a3" opacity="0.9"/>
+      <!-- Right facet -->
+      <polygon points="0,-16 11,-3 0,-1" fill="#f39c2b" opacity="0.85"/>
+      <!-- Lower left -->
+      <polygon points="-11,-3 0,-1 0,11" fill="#f5b342" opacity="0.9"/>
+      <!-- Lower right -->
+      <polygon points="11,-3 0,-1 0,11" fill="#c76b0e" opacity="0.9"/>
+      <!-- Specular glint -->
+      <polygon points="0,-13 -4,-3 0,-2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="-6" cy="-11" r="1.4" fill="#fff7d6"/>
+      <circle cx="8" cy="-9" r="1.1" fill="#ffe49e"/>
+    </g>
+    <g transform="translate(118.0,228.0) scale(0.92)">
+      <ellipse cx="0" cy="16" rx="11" ry="5" fill="#9a5209" opacity="0.32"/>
+      <!-- Glow aura -->
+      <circle cx="0" cy="-2" r="15" fill="url(#diamondGlow)" opacity="0.55"/>
+      <!-- Back/side facets -->
+      <polygon points="0,-16 11,-3 0,11 -11,-3" fill="url(#amberTop)" stroke="#8c4706" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Left facet -->
+      <polygon points="0,-16 -11,-3 0,-1" fill="#ffe7a3" opacity="0.9"/>
+      <!-- Right facet -->
+      <polygon points="0,-16 11,-3 0,-1" fill="#f39c2b" opacity="0.85"/>
+      <!-- Lower left -->
+      <polygon points="-11,-3 0,-1 0,11" fill="#f5b342" opacity="0.9"/>
+      <!-- Lower right -->
+      <polygon points="11,-3 0,-1 0,11" fill="#c76b0e" opacity="0.9"/>
+      <!-- Specular glint -->
+      <polygon points="0,-13 -4,-3 0,-2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="-6" cy="-11" r="1.4" fill="#fff7d6"/>
+      <circle cx="8" cy="-9" r="1.1" fill="#ffe49e"/>
+    </g>
+    <g transform="translate(358.0,253.0) scale(0.92)">
+      <ellipse cx="0" cy="16" rx="11" ry="5" fill="#9a5209" opacity="0.32"/>
+      <!-- Glow aura -->
+      <circle cx="0" cy="-2" r="15" fill="url(#diamondGlow)" opacity="0.55"/>
+      <!-- Back/side facets -->
+      <polygon points="0,-16 11,-3 0,11 -11,-3" fill="url(#amberTop)" stroke="#8c4706" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Left facet -->
+      <polygon points="0,-16 -11,-3 0,-1" fill="#ffe7a3" opacity="0.9"/>
+      <!-- Right facet -->
+      <polygon points="0,-16 11,-3 0,-1" fill="#f39c2b" opacity="0.85"/>
+      <!-- Lower left -->
+      <polygon points="-11,-3 0,-1 0,11" fill="#f5b342" opacity="0.9"/>
+      <!-- Lower right -->
+      <polygon points="11,-3 0,-1 0,11" fill="#c76b0e" opacity="0.9"/>
+      <!-- Specular glint -->
+      <polygon points="0,-13 -4,-3 0,-2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="-6" cy="-11" r="1.4" fill="#fff7d6"/>
+      <circle cx="8" cy="-9" r="1.1" fill="#ffe49e"/>
+    </g>
+    <g>
+      <rect x="266.0" y="79.0" width="88" height="22" rx="11" fill="#0d4e47" stroke="#62d9b8" stroke-width="1.2"/>
+      <text x="310.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e9fff8" letter-spacing="0.8">START · S</text>
+      <line x1="310.0" y1="101.0" x2="310.0" y2="113.0" stroke="#62d9b8" stroke-width="1.2" stroke-dasharray="2,2"/>
+    </g>
+    <g>
+      <line x1="310.0" y1="349.0" x2="310.0" y2="411.0" stroke="#7de4f2" stroke-width="1.2" stroke-dasharray="2,2"/>
+      <rect x="252.0" y="411.0" width="116" height="22" rx="11" fill="#0d4f63" stroke="#7de4f2" stroke-width="1.2"/>
+      <text x="310.0" y="426.0" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e2fbff" letter-spacing="0.8">OPEN SEA · GOAL</text>
+    </g>
+  </g>
+
+  <!-- Right Side: Game HUD Panel -->
+  <g transform="translate(596, 28)">
+    <rect x="0" y="0" width="354" height="454" rx="22" fill="url(#hudCard)" stroke="#2d7785" stroke-width="1.2"/>
+    <rect x="8" y="8" width="338" height="438" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+    <!-- Chapter & Title -->
+    <text x="26" y="42" font-size="11" font-weight="800" fill="#5ce0b8" letter-spacing="1.5">CHAPTER 02 · MARKED ROUTES</text>
+    <text x="26" y="72" font-size="25" font-weight="850" fill="#fffaf0" letter-spacing="-0.5">Level 11 · Make a Stop</text>
+    <line x1="26" y1="88" x2="328" y2="88" stroke="#236470" stroke-width="1"/>
+
+    <!-- 3D Stat Chips -->
+    <g transform="translate(26, 104)">
+      <!-- Chip 1: Time -->
+      <rect x="0" y="3" width="94" height="60" rx="14" fill="#041e25"/>
+      <rect x="0" y="0" width="94" height="58" rx="14" fill="#0f544e" stroke="#36a68d" stroke-width="1.2"/>
+      <text x="47" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#95e8d1" letter-spacing="1">TIME LIMIT</text>
+      <text x="47" y="45" text-anchor="middle" font-size="20" font-weight="850" fill="#ffffff" font-family="'SF Mono', Menlo, Consolas, monospace">02:00</text>
+
+      <!-- Chip 2: Optimal Moves -->
+      <rect x="104" y="3" width="94" height="60" rx="14" fill="#041e25"/>
+      <rect x="104" y="0" width="94" height="58" rx="14" fill="#0d4352" stroke="#2f7f91" stroke-width="1.2"/>
+      <text x="151" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9adbe8" letter-spacing="1">SHORTEST</text>
+      <text x="151" y="45" text-anchor="middle" font-size="20" font-weight="850" fill="#ffffff" font-family="'SF Mono', Menlo, Consolas, monospace">12 MV</text>
+
+      <!-- Chip 3: Checkpoints -->
+      <rect x="208" y="3" width="94" height="60" rx="14" fill="#041e25"/>
+      <rect x="208" y="0" width="94" height="58" rx="14" fill="#463211" stroke="#c98524" stroke-width="1.2"/>
+      <text x="255" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffd98a" letter-spacing="1">DIAMONDS</text>
+      <text x="255" y="45" text-anchor="middle" font-size="20" font-weight="850" fill="#ffe6a8" font-family="'SF Mono', Menlo, Consolas, monospace">3 / 3 ◆</text>
+    </g>
+
+    <!-- Quest Rules List -->
+    <text x="26" y="196" font-size="11" font-weight="800" fill="#89cbd6" letter-spacing="1.3">MISSION BRIEFING</text>
+
+    <g transform="translate(26, 210)">
+      <rect x="0" y="0" width="302" height="44" rx="11" fill="#093844" stroke="#1f5e6b"/>
+      <circle cx="22" cy="22" r="10" fill="#138078" stroke="#85ebd3" stroke-width="1.5"/>
+      <text x="42" y="19" font-size="12.5" font-weight="750" fill="#fffaf0">Launch from Start Tile</text>
+      <text x="42" y="34" font-size="10.5" fill="#9bc7cf">Drag, tap, or press Arrow keys orthogonally</text>
+    </g>
+
+    <g transform="translate(26, 262)">
+      <rect x="0" y="0" width="302" height="44" rx="11" fill="#093844" stroke="#1f5e6b"/>
+      <polygon points="22,11 31,22 22,33 13,22" fill="#ffc877" stroke="#9e5a08" stroke-width="1.2"/>
+      <text x="42" y="19" font-size="12.5" font-weight="750" fill="#fffaf0">Collect Every Checkpoint</text>
+      <text x="42" y="34" font-size="10.5" fill="#9bc7cf">All amber ◆ stops required before Open Sea</text>
+    </g>
+
+    <g transform="translate(26, 314)">
+      <rect x="0" y="0" width="302" height="44" rx="11" fill="#093844" stroke="#1f5e6b"/>
+      <rect x="13" y="13" width="18" height="18" rx="4" fill="url(#blockStripes)" stroke="#6c877a" stroke-width="1"/>
+      <text x="42" y="19" font-size="12.5" font-weight="750" fill="#fffaf0">Dodging Reefs &amp; Loops</text>
+      <text x="42" y="34" font-size="10.5" fill="#9bc7cf">Never cross blockers or revisit a sandy tile</text>
+    </g>
+
+    <!-- Optimal Star Banner -->
+    <g transform="translate(26, 372)">
+      <rect x="0" y="2" width="302" height="56" rx="14" fill="#041e25"/>
+      <rect x="0" y="0" width="302" height="54" rx="14" fill="#134f56" stroke="#3aa893" stroke-width="1.2"/>
+      <g transform="translate(26, 27)">
+        <polygon points="0.0,-10.0 2.65,-3.64 9.51,-3.09 4.28,1.39 5.88,8.09 0.0,4.5 -5.88,8.09 -4.28,1.39 -9.51,-3.09 -2.65,-3.64" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="0.0,-6.4 1.48,-2.84 5.33,-2.53 2.4,-0.02 3.29,3.73 0.0,1.72 -3.29,3.73 -2.4,-0.02 -5.33,-2.53 -1.48,-2.84" fill="#fff2b5" opacity="0.45"/>
+        <polygon points="22.0,-10.0 24.65,-3.64 31.51,-3.09 26.28,1.39 27.88,8.09 22.0,4.5 16.12,8.09 17.72,1.39 12.49,-3.09 19.35,-3.64" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="22.0,-6.4 23.48,-2.84 27.33,-2.53 24.4,-0.02 25.29,3.73 22.0,1.72 18.71,3.73 19.6,-0.02 16.67,-2.53 20.52,-2.84" fill="#fff2b5" opacity="0.45"/>
+        <polygon points="44.0,-10.0 46.65,-3.64 53.51,-3.09 48.28,1.39 49.88,8.09 44.0,4.5 38.12,8.09 39.72,1.39 34.49,-3.09 41.35,-3.64" fill="url(#goldStar)" stroke="#9c580b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="44.0,-6.4 45.48,-2.84 49.33,-2.53 46.4,-0.02 47.29,3.73 44.0,1.72 40.71,3.73 41.6,-0.02 38.67,-2.53 42.52,-2.84" fill="#fff2b5" opacity="0.45"/>
+      </g>
+      <text x="96" y="23" font-size="12.5" font-weight="800" fill="#ffe79e">3-STAR TARGET: 12 MOVES</text>
+      <text x="96" y="40" font-size="10.5" fill="#bfeae0">BFS Solver verified · Beat the clock!</text>
+    </g>
+  </g>
+</svg>
