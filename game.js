@@ -38,7 +38,7 @@ const chapters = [
   ]}
 ];
 const levels = chapters.flatMap(chapter=>chapter.levels);
-const demo = ["S....", ".##..", "...#.", ".#...", "....D"];
+const demo = ["S....", ".##..", ".C.#.", ".#...", "....D"];
 const demoRoute = [0,5,10,11,12,17,18,19,24];
 const chapterSize = 10;
 const storageKey = "pathfinder-web-v1";
@@ -58,10 +58,15 @@ if(store.challengeVersion!==3) {
 }
 let screen = "home", puzzle, levelIndex, dailyDate, route, hint, optimal, result, drag, selectedChapter;
 let remainingMs=0,levelTimeLimitMs=60000,timerStartedAt=0,timerInterval=null;
+let demoStep=demoRoute.length, demoTimer=null;
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 document.documentElement.classList.toggle("contrast",store.contrast);
 
 const effects = {
   start: {notes:[[392,0,.14],[523,.065,.17]]},
+  play: {notes:[[392,0,.11],[523,.055,.13],[659,.11,.16],[784,.17,.24]], cooldown:.15, waveform:"triangle", volume:.095},
+  select: {notes:[[494,0,.06],[659,.035,.09]], cooldown:.06, volume:.065},
+  hover: {notes:[[660,0,.045]], cooldown:.07, volume:.028},
   step: {notes:[[440,0,.09]], cooldown:.045, volume:.075},
   checkpoint: {notes:[[587,0,.14],[784,.075,.20]]},
   invalid: {notes:[[196,0,.13]], cooldown:.25, waveform:"triangle", volume:.065},
@@ -70,8 +75,68 @@ const effects = {
   hint: {notes:[[698,0,.11],[880,.06,.16]]},
   complete: {notes:[[523,0,.20],[659,.10,.20],[784,.20,.26],[1047,.32,.38]]}
 };
-let audio, soundOutput, resumingAudio;
+let audio, soundOutput, resumingAudio, ambientTimer=null, ambientGain=null, ambientStep=0;
 const lastEffectTimes = new Map();
+const ambientChords = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
+
+function syncSoundButtons() {
+  const hudBtn=document.querySelector("#hud-sound");
+  if(hudBtn) {
+    hudBtn.setAttribute("aria-checked",String(store.sound));
+    const icon=hudBtn.querySelector(".sound-icon");
+    const label=hudBtn.querySelector(".sound-label");
+    if(icon) icon.textContent=store.sound?"🔊":"🔇";
+    if(label) label.textContent=store.sound?"Sound On":"Muted";
+  }
+  const settingsBtn=document.querySelector("#sound");
+  if(settingsBtn) {
+    settingsBtn.textContent=store.sound?"On":"Off";
+    settingsBtn.setAttribute("aria-checked",String(store.sound));
+  }
+}
+
+function stopMenuAmbient() {
+  if(ambientTimer) {clearInterval(ambientTimer); ambientTimer=null;}
+  if(ambientGain && audio && audio.state!=="closed") {
+    try {ambientGain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.08);} catch {}
+  }
+}
+
+function tickAmbientNote() {
+  if(!store.sound || screen!=="home" || document.hidden || !audio || audio.state!=="running" || !ambientGain) return;
+  const now=audio.currentTime;
+  const freq=ambientChords[ambientStep % ambientChords.length];
+  ambientStep++;
+  const osc=audio.createOscillator();
+  const env=audio.createGain();
+  osc.type="sine";
+  osc.frequency.setValueAtTime(freq, now);
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.exponentialRampToValueAtTime(0.032, now+0.06);
+  env.gain.exponentialRampToValueAtTime(0.0001, now+0.78);
+  osc.connect(env);
+  env.connect(ambientGain);
+  osc.start(now);
+  osc.stop(now+0.82);
+}
+
+function startMenuAmbient() {
+  if(!store.sound || screen!=="home" || document.hidden || !audio || audio.state!=="running") return;
+  if(!ambientGain) {
+    ambientGain=audio.createGain();
+    ambientGain.gain.value=0.0001;
+    const filter=audio.createBiquadFilter();
+    filter.type="lowpass";
+    filter.frequency.value=1200;
+    ambientGain.connect(filter);
+    filter.connect(soundOutput);
+  }
+  ambientGain.gain.setTargetAtTime(0.75, audio.currentTime, 0.25);
+  if(!ambientTimer) {
+    tickAmbientNote();
+    ambientTimer=setInterval(tickAmbientNote, 820);
+  }
+}
 
 function prepareAudio() {
   if(!store.sound) return;
@@ -88,11 +153,16 @@ function prepareAudio() {
     soundOutput.connect(audio.destination);
   }
   if(audio.state!=="running" && audio.state!=="closed" && !resumingAudio) {
-    resumingAudio=audio.resume().catch(()=>{}).finally(()=>{resumingAudio=null;});
+    resumingAudio=audio.resume().then(()=>{
+      if(store.sound && screen==="home") startMenuAmbient();
+    }).catch(()=>{}).finally(()=>{resumingAudio=null;});
+  } else if(audio.state==="running" && screen==="home") {
+    startMenuAmbient();
   }
 }
 function playEffect(name) {
   if(!store.sound || !audio || audio.state==="closed") return;
+  if(name==="hover" && audio.state!=="running") return;
   const {notes,cooldown=0,waveform="sine",volume=.095}=effects[name];
   const now=audio.currentTime;
   const previous=lastEffectTimes.get(name);
@@ -312,9 +382,74 @@ function paint(boardNode,board,steps,nextHint=-1) {
     boardNode.append(segment);
   });
 }
+function stopDemoShowcase() {
+  if(demoTimer) {clearTimeout(demoTimer); demoTimer=null;}
+}
+function renderDemoFrame() {
+  if(screen!=="home") return;
+  const board=main.querySelector(".showcase-board-wrap .board");
+  const island=main.querySelector(".showcase-island");
+  const stepOut=main.querySelector("#demo-step");
+  if(!board) return;
+  const count=Math.max(1,Math.min(demoStep,demoRoute.length));
+  paint(board,boardData(demo),demoRoute.slice(0,count));
+  const solved=count===demoRoute.length;
+  if(island) island.classList.toggle("solved",solved);
+  if(stepOut) stepOut.textContent=solved?"SOLVED · ★★★":"STEP "+(count-1)+" / "+(demoRoute.length-1);
+}
+function startDemoShowcase() {
+  stopDemoShowcase();
+  if(screen!=="home") return;
+  if(reducedMotion?.matches) {
+    demoStep=demoRoute.length;
+    renderDemoFrame();
+    return;
+  }
+  demoStep=1;
+  renderDemoFrame();
+  const advance=()=>{
+    if(screen!=="home") return;
+    if(demoStep<demoRoute.length) {
+      demoStep++;
+      renderDemoFrame();
+      demoTimer=setTimeout(advance, demoStep===demoRoute.length ? 1600 : 480);
+    } else {
+      demoStep=1;
+      renderDemoFrame();
+      demoTimer=setTimeout(advance, 560);
+    }
+  };
+  demoTimer=setTimeout(advance, 560);
+}
+function spawnSparks(el, count=8) {
+  if(!el || reducedMotion?.matches) return;
+  const rect=el.getBoundingClientRect();
+  const colors=["#6af7bc","#ffd87d","#7de4f2","#ffffff"];
+  for(let k=0;k<count;k++) {
+    const dot=document.createElement("span");
+    dot.className="spark-dot";
+    const angle=(Math.PI*2*k)/count+(Math.random()-.5)*.45;
+    const dist=26+Math.random()*34;
+    dot.style.left=rect.left+rect.width*(0.2+Math.random()*0.6)+"px";
+    dot.style.top=rect.top+rect.height*(0.2+Math.random()*0.6)+"px";
+    dot.style.background=colors[k%colors.length];
+    dot.style.setProperty("--sx",Math.round(Math.cos(angle)*dist)+"px");
+    dot.style.setProperty("--sy",Math.round(Math.sin(angle)*dist-10)+"px");
+    document.body.append(dot);
+    dot.addEventListener("animationend",()=>dot.remove(),{once:true});
+  }
+}
+function fastestBestTime() {
+  const times=Object.values(store.bestTimes).filter(v=>Number.isFinite(v));
+  return times.length ? formatTime(Math.min(...times)) : "—";
+}
 function show(next, focusHeading=true) {
   if(screen==="game"&&next!=="game") pauseTimer(next!=="complete"&&next!=="timeout");
+  if(next!=="home") {stopDemoShowcase(); stopMenuAmbient();}
   screen=next; drag=null;
+  document.body.classList.toggle("is-home",next==="home");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",next==="home"?"#072b36":"#edf7f6");
+  syncSoundButtons();
   document.querySelectorAll(".nav button").forEach(btn=>{
     if (btn.dataset.go===next || (btn.dataset.go==="levels" && ["game","complete","timeout"].includes(next) && !dailyDate)) btn.setAttribute("aria-current","page");
     else btn.removeAttribute("aria-current");
@@ -322,17 +457,84 @@ function show(next, focusHeading=true) {
   if(next==="home") {
     const progress=campaignStats();
     const nextIndex=campaignIndex();
-    main.innerHTML=`<section class="hero">
-      <div><p class="eyebrow">Offline logic puzzle</p><h1>PathFinder</h1>
-      <p class="tag">Connect. Think. Complete.</p>
-      <p class="copy">Find a route from start to finish. Go around obstacles and make every required stop along the way.</p>
-      <div class="actions"><button class="action" data-level="${nextIndex}">${progress.total===levels.length?"Replay finale":progress.total||store.drafts["level:0"]?"Continue":"Play"}</button><button class="secondary" data-go="guide">How to play</button></div></div>
-      <figure class="cover" aria-label="A solved PathFinder puzzle">${boardMarkup(boardData(demo),true)}</figure>
-    </section><div class="cards">
-      <button class="card" data-go="daily"><span class="card-icon warm" aria-hidden="true">◷</span><span><strong>Daily puzzle</strong><small>${store.daily[dateKey()]?"Solved today · "+streak()+"-day streak":streak()?streak()+"-day streak":"A new route every day"}</small></span></button>
-      <button class="card" data-go="levels"><span class="card-icon" aria-hidden="true">★</span><span><strong>Your progress</strong><small>${progress.total} / ${levels.length} levels · ${progress.stars} / ${levels.length*3} stars</small></span></button>
+    const nextLevelTitle=levels[nextIndex][0];
+    const isFinished=progress.total===levels.length;
+    const isContinuing=!isFinished && (progress.total>0 || !!store.drafts["level:0"]);
+    const playHeading=isFinished?"Replay Finale":isContinuing?"Continue":"Play Now";
+    const playSub=isFinished?"All 30 levels unlocked":"Level "+String(nextIndex+1).padStart(2,"0")+" · "+nextLevelTitle;
+    const day=dateKey(), solvedToday=!!store.daily[day], dayStreak=streak();
+    const bestRecord=fastestBestTime();
+    const activeDraftCount=Object.keys(store.drafts).length;
+    const pct=Math.round((progress.total/levels.length)*100);
+    main.innerHTML=`<div class="home-shell">
+      <section class="home-hero">
+        <div class="hero-menu">
+          <div class="press-start-cue"><span class="cue-dot" aria-hidden="true"></span>Press Start · Ocean Route Puzzle</div>
+          <h1 class="game-title"><span class="title-accent">PathFinder</span></h1>
+          <p class="hero-tagline">Guide the turtle. Unlock the path. Conquer the puzzle.</p>
+          <p class="hero-copy">Chart an unbroken route across coastal grids, thread every glowing checkpoint, dodge reef blockers, and reach the open sea before the clock hits zero.</p>
+          <div class="cta-cluster">
+            <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
+              <span class="play-icon" aria-hidden="true">▶</span>
+              <span class="play-text">${playHeading}<small>${playSub}</small></span>
+            </button>
+            <button type="button" class="daily-cta" data-go="daily">
+              <span aria-hidden="true">☀️</span>
+              <span class="daily-cta-text"><strong>Daily Challenge</strong><small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
+            </button>
+          </div>
+          <div class="menu-actions" aria-label="Quick game menu">
+            <button type="button" class="game-btn" data-go="levels"><span class="btn-ico" aria-hidden="true">🗺️</span>All Levels</button>
+            <button type="button" class="game-btn" data-go="guide"><span class="btn-ico" aria-hidden="true">🧭</span>How to Play</button>
+            <button type="button" class="game-btn" data-go="settings"><span class="btn-ico" aria-hidden="true">⚙️</span>Settings</button>
+          </div>
+        </div>
+        <div class="hero-showcase">
+          <span class="float-badge fb-top" aria-hidden="true">★ 30 Levels · 90 Stars</span>
+          <button type="button" class="showcase-island" data-level="${nextIndex}" aria-label="Play ${playHeading}: ${playSub}">
+            <div class="showcase-hud">
+              <span class="live-pill">Live Board</span>
+              <span class="showcase-step" id="demo-step">STEP 0 / 8</span>
+            </div>
+            <div class="showcase-board-wrap">${boardMarkup(boardData(demo),true)}</div>
+            <div class="showcase-caption">
+              <span>Tap board to jump in</span>
+              <span class="showcase-stars" aria-hidden="true">★★★ OPTIMAL</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="hud-strip" aria-label="Player progress summary">
+        <button type="button" class="hud-card" data-go="levels">
+          <span class="hud-ico mint" aria-hidden="true">★</span>
+          <span class="hud-meta">
+            <span>Campaign Progress</span>
+            <strong>${progress.total} / ${levels.length} Levels · ${progress.stars} ★</strong>
+            <small>${pct}% cleared across 3 chapters</small>
+            <span class="mini-meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
+          </span>
+        </button>
+        <button type="button" class="hud-card" data-go="daily">
+          <span class="hud-ico gold" aria-hidden="true">☀</span>
+          <span class="hud-meta">
+            <span>Daily Tide Quest</span>
+            <strong>${solvedToday?"Completed Today":"Ready to Play"}</strong>
+            <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
+          </span>
+        </button>
+          <button type="button" class="hud-card" data-level="${nextIndex}">
+          <span class="hud-ico aqua" aria-hidden="true">⏱</span>
+          <span class="hud-meta">
+            <span>Speedrun &amp; Resume</span>
+            <strong>Best Time: ${bestRecord}</strong>
+            <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
+          </span>
+        </button>
+      </section>
     </div>`;
-    paint(main.querySelector(".board"),boardData(demo),demoRoute);
+    startDemoShowcase();
+    if(store.sound && audio?.state==="running") startMenuAmbient();
   }
   if(next==="levels") {
     const {total,stars}=campaignStats();
@@ -491,9 +693,10 @@ document.addEventListener("click",event=>{
   if(!btn) return;
   prepareAudio();
   const go=btn.dataset.go;
-  if(go==="daily") {const day=dateKey(); start(dailyLevel(day),day); return;}
-  if(go) {show(go); return;}
+  if(go==="daily") {playEffect("play"); const day=dateKey(); start(dailyLevel(day),day); return;}
+  if(go) {playEffect("select"); show(go); return;}
   if(btn.dataset.chapter!==undefined) {
+    playEffect("select");
     selectedChapter=Number(btn.dataset.chapter);
     show("levels",false);
     main.querySelector('[aria-pressed="true"]').focus();
@@ -501,17 +704,27 @@ document.addEventListener("click",event=>{
   }
   if(btn.dataset.level!==undefined) {
     const i=Number(btn.dataset.level);
-    if(unlocked(i)) start(i);
+    if(unlocked(i)) {
+      if(btn.id==="hero-play") spawnSparks(btn,12);
+      playEffect("play");
+      start(i);
+    }
     return;
   }
-  if(btn.id==="sound") {
+  if(btn.id==="sound" || btn.id==="hud-sound") {
     store.sound=!store.sound;
-    btn.textContent=store.sound?"On":"Off";
-    btn.setAttribute("aria-checked",store.sound);
-    if(!save()) document.querySelector("#settings-status").textContent="This preference applies for the current session.";
-    prepareAudio();
-    if(soundOutput) soundOutput.gain.setValueAtTime(store.sound ? .65 : 0,audio.currentTime);
-    playEffect("start");
+    syncSoundButtons();
+    const settingsStatus=document.querySelector("#settings-status");
+    if(!save() && settingsStatus) settingsStatus.textContent="This preference applies for the current session.";
+    if(store.sound) {
+      prepareAudio();
+      if(soundOutput && audio) soundOutput.gain.setValueAtTime(.65,audio.currentTime);
+      playEffect("start");
+      if(screen==="home") startMenuAmbient();
+    } else {
+      stopMenuAmbient();
+      if(soundOutput && audio) soundOutput.gain.setValueAtTime(0,audio.currentTime);
+    }
   }
   if(btn.id==="contrast") {
     store.contrast=!store.contrast;
@@ -581,11 +794,39 @@ main.addEventListener("keydown",event=>{
   else reject("That direction is outside the grid.",last+delta);
   if(screen==="game") main.querySelector('.cell[tabindex="0"]').focus();
 });
-window.addEventListener("pagehide",()=>pauseTimer(true));
-window.addEventListener("pageshow",()=>{if(screen==="game"&&!timerStartedAt) beginTimer();});
+let lastHoveredBtn=null;
+document.addEventListener("mouseover",event=>{
+  const btn=event.target.closest(".play-cta, .daily-cta, .game-btn, .hud-card, .nav button, .sound-pill, .showcase-island");
+  if(!btn) {lastHoveredBtn=null; return;}
+  if(btn===lastHoveredBtn) return;
+  lastHoveredBtn=btn;
+  if(btn.id==="hero-play") spawnSparks(btn,7);
+  playEffect("hover");
+});
+document.addEventListener("pointermove",event=>{
+  if(screen!=="home" || reducedMotion?.matches) return;
+  document.documentElement.style.setProperty("--mx",event.clientX+"px");
+  document.documentElement.style.setProperty("--my",event.clientY+"px");
+},{passive:true});
+const unlockMenuAudio=()=>{
+  prepareAudio();
+  if(store.sound && screen==="home" && audio?.state==="running") startMenuAmbient();
+};
+document.addEventListener("pointerdown",unlockMenuAudio,{once:true,passive:true});
+document.addEventListener("keydown",unlockMenuAudio,{once:true});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) stopMenuAmbient();
+  else if(screen==="home" && store.sound && audio?.state==="running") startMenuAmbient();
+});
+window.addEventListener("pagehide",()=>{pauseTimer(true); stopMenuAmbient();});
+window.addEventListener("pageshow",()=>{
+  if(screen==="game"&&!timerStartedAt) beginTimer();
+  if(screen==="home"&&store.sound&&audio?.state==="running") startMenuAmbient();
+});
 window.addEventListener("resize",()=>{
   const board=main.querySelector(".board");
-  if(screen==="home") paint(board,boardData(demo),demoRoute);
+  if(screen==="home") renderDemoFrame();
   if(screen==="game") paint(board,puzzle,route,hint);
 });
+syncSoundButtons();
 show("home");
