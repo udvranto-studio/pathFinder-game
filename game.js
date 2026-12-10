@@ -38,8 +38,6 @@ const chapters = [
   ]}
 ];
 const levels = chapters.flatMap(chapter=>chapter.levels);
-const demo = ["S....", ".##..", ".C.#.", ".#...", "....D"];
-const demoRoute = [0,5,10,11,12,17,18,19,24];
 const chapterSize = 10;
 const storageKey = "pathfinder-web-v1";
 const main = document.querySelector("#main");
@@ -58,7 +56,6 @@ if(store.challengeVersion!==3) {
 }
 let screen = "home", puzzle, levelIndex, dailyDate, route, hint, optimal, result, drag, selectedChapter;
 let remainingMs=0,levelTimeLimitMs=60000,timerStartedAt=0,timerInterval=null;
-let demoStep=demoRoute.length, demoTimer=null;
 const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 document.documentElement.classList.toggle("contrast",store.contrast);
 
@@ -341,18 +338,18 @@ function starText(count) {return "★".repeat(count)+"☆".repeat(3-count);}
 function dateKey(now=new Date()) {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 }
-function boardMarkup(board, decoration=false) {
+function boardMarkup(board) {
   const kinds={S:"start",D:"target",C:"checkpoint","#":"block"};
-  const names={S:"Sea turtle",D:"Open sea",C:"Required checkpoint","#":"Blocked",".":"Sandy ground"};
-  const marks={S:"",D:"🌊",C:"◆","#":"×"};
+  const names={S:"Sea turtle",D:"Open sea portal",C:"Required checkpoint","#":"Blocked",".":"Sandy ground"};
+
   const cells=[...board.tiles].map((tile,i)=>{
-    const position=decoration?"":' data-i="'+i+'"';
-    const role=decoration?"":' role="gridcell" tabindex="'+(i===board.start?0:-1)+'" aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
-    const turtle=tile==="S"?'<span class="avatar" aria-hidden="true">🐢</span>':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true">'+(marks[tile]||"")+'</span>'+turtle+'</div>';
+    const position=' data-i="'+i+'"';
+    const role=' role="gridcell" tabindex="'+(i===board.start?0:-1)+'" aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
+    const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
-  return '<div class="board" style="--n:'+board.n+'" '+(decoration?'aria-hidden="true"':'role="grid" aria-label="Puzzle grid" aria-describedby="grid-help"')+'>'+rows.join("")+'</div>';
+  return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
 }
 function paint(boardNode,board,steps,nextHint=-1) {
   const cells=[...boardNode.querySelectorAll(".cell")];
@@ -382,45 +379,6 @@ function paint(boardNode,board,steps,nextHint=-1) {
     boardNode.append(segment);
   });
 }
-function stopDemoShowcase() {
-  if(demoTimer) {clearTimeout(demoTimer); demoTimer=null;}
-}
-function renderDemoFrame() {
-  if(screen!=="home") return;
-  const board=main.querySelector(".showcase-board-wrap .board");
-  const island=main.querySelector(".showcase-island");
-  const stepOut=main.querySelector("#demo-step");
-  if(!board) return;
-  const count=Math.max(1,Math.min(demoStep,demoRoute.length));
-  paint(board,boardData(demo),demoRoute.slice(0,count));
-  const solved=count===demoRoute.length;
-  if(island) island.classList.toggle("solved",solved);
-  if(stepOut) stepOut.textContent=solved?"SOLVED · ★★★":"STEP "+(count-1)+" / "+(demoRoute.length-1);
-}
-function startDemoShowcase() {
-  stopDemoShowcase();
-  if(screen!=="home") return;
-  if(reducedMotion?.matches) {
-    demoStep=demoRoute.length;
-    renderDemoFrame();
-    return;
-  }
-  demoStep=1;
-  renderDemoFrame();
-  const advance=()=>{
-    if(screen!=="home") return;
-    if(demoStep<demoRoute.length) {
-      demoStep++;
-      renderDemoFrame();
-      demoTimer=setTimeout(advance, demoStep===demoRoute.length ? 1600 : 480);
-    } else {
-      demoStep=1;
-      renderDemoFrame();
-      demoTimer=setTimeout(advance, 560);
-    }
-  };
-  demoTimer=setTimeout(advance, 560);
-}
 function spawnSparks(el, count=8) {
   if(!el || reducedMotion?.matches) return;
   const rect=el.getBoundingClientRect();
@@ -445,10 +403,8 @@ function fastestBestTime() {
 }
 function show(next, focusHeading=true) {
   if(screen==="game"&&next!=="game") pauseTimer(next!=="complete"&&next!=="timeout");
-  if(next!=="home") {stopDemoShowcase(); stopMenuAmbient();}
+  if(next!=="home") stopMenuAmbient();
   screen=next; drag=null;
-  document.body.classList.toggle("is-home",next==="home");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",next==="home"?"#072b36":"#edf7f6");
   syncSoundButtons();
   document.querySelectorAll(".nav button").forEach(btn=>{
     if (btn.dataset.go===next || (btn.dataset.go==="levels" && ["game","complete","timeout"].includes(next) && !dailyDate)) btn.setAttribute("aria-current","page");
@@ -467,41 +423,21 @@ function show(next, focusHeading=true) {
     const activeDraftCount=Object.keys(store.drafts).length;
     const pct=Math.round((progress.total/levels.length)*100);
     main.innerHTML=`<div class="home-shell">
-      <section class="home-hero">
+      <section class="home-hero" aria-labelledby="home-title">
+        <h1 id="home-title" class="sr-only">PathFinder · Offline route puzzles</h1>
+        <img class="hero-art" src="./assets/hero-banner.jpg" alt="" width="1344" height="756">
         <div class="hero-menu">
-          <div class="press-start-cue"><span class="cue-dot" aria-hidden="true"></span>Press Start · Ocean Route Puzzle</div>
-          <h1 class="game-title"><span class="title-accent">PathFinder</span></h1>
-          <p class="hero-tagline">Guide the turtle. Unlock the path. Conquer the puzzle.</p>
-          <p class="hero-copy">Chart an unbroken route across coastal grids, thread every glowing checkpoint, dodge reef blockers, and reach the open sea before the clock hits zero.</p>
+          <p>Guide the turtle through every checkpoint and reach the open sea.</p>
           <div class="cta-cluster">
             <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
-              <span class="play-icon" aria-hidden="true">▶</span>
-              <span class="play-text">${playHeading}<small>${playSub}</small></span>
+              <span aria-hidden="true">▶</span>
+              <span>${playHeading}<small>${playSub}</small></span>
             </button>
             <button type="button" class="daily-cta" data-go="daily">
-              <span aria-hidden="true">☀️</span>
-              <span class="daily-cta-text"><strong>Daily Challenge</strong><small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
+              <span aria-hidden="true">☀</span>
+              <span>Daily Challenge<small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
             </button>
           </div>
-          <div class="menu-actions" aria-label="Quick game menu">
-            <button type="button" class="game-btn" data-go="levels"><span class="btn-ico" aria-hidden="true">🗺️</span>All Levels</button>
-            <button type="button" class="game-btn" data-go="guide"><span class="btn-ico" aria-hidden="true">🧭</span>How to Play</button>
-            <button type="button" class="game-btn" data-go="settings"><span class="btn-ico" aria-hidden="true">⚙️</span>Settings</button>
-          </div>
-        </div>
-        <div class="hero-showcase">
-          <span class="float-badge fb-top" aria-hidden="true">★ 30 Levels · 90 Stars</span>
-          <button type="button" class="showcase-island" data-level="${nextIndex}" aria-label="Play ${playHeading}: ${playSub}">
-            <div class="showcase-hud">
-              <span class="live-pill">Live Board</span>
-              <span class="showcase-step" id="demo-step">STEP 0 / 8</span>
-            </div>
-            <div class="showcase-board-wrap">${boardMarkup(boardData(demo),true)}</div>
-            <div class="showcase-caption">
-              <span>Tap board to jump in</span>
-              <span class="showcase-stars" aria-hidden="true">★★★ OPTIMAL</span>
-            </div>
-          </button>
         </div>
       </section>
 
@@ -533,17 +469,19 @@ function show(next, focusHeading=true) {
         </button>
       </section>
     </div>`;
-    startDemoShowcase();
     if(store.sound && audio?.state==="running") startMenuAmbient();
   }
   if(next==="levels") {
     const {total,stars}=campaignStats();
     selectedChapter ??= Math.floor(campaignIndex()/chapterSize);
     const chapter=chapters[selectedChapter];
-    main.innerHTML=`<section class="inner"><h1 class="page-title">Choose a level</h1>
-      <p class="copy">${total} of ${levels.length} levels complete · ${stars} of ${levels.length*3} stars earned</p>
-      <progress max="${levels.length}" value="${total}" aria-label="Campaign progress"></progress>
-      <nav class="chapter-nav" aria-label="Difficulty">${chapters.map((entry,i)=>`<button class="secondary" data-chapter="${i}" aria-pressed="${i===selectedChapter}">${entry.name}</button>`).join("")}</nav>
+    main.innerHTML=`<section class="world-map"><header class="map-head"><div><h1 class="page-title">Choose a level</h1>
+      <p class="copy">${total} of ${levels.length} levels complete · ${stars} of ${levels.length*3} stars earned</p></div>
+      <progress max="${levels.length}" value="${total}" aria-label="Campaign progress"></progress></header>
+      <nav class="chapter-map" aria-label="Campaign chapters">
+        <img src="./assets/chapters-diorama.jpg" alt="" width="1344" height="756">
+        ${chapters.map((entry,i)=>`<button type="button" class="chapter" data-chapter="${i}" aria-pressed="${i===selectedChapter}"><span><small>${entry.name}</small><strong>${entry.title}</strong></span></button>`).join("")}
+      </nav>
       <section class="panel group"><h2>${chapter.title}</h2><p class="chapter-description">${chapter.description}</p>
       <p class="time-limit-note">TIME LIMIT · ${formatTime(levelTimeLimit(selectedChapter*chapterSize))}–${formatTime(levelTimeLimit(selectedChapter*chapterSize+chapter.levels.length-1))} per level</p>
       <div class="level-list">${chapter.levels.map((level,j)=>{
@@ -553,9 +491,9 @@ function show(next, focusHeading=true) {
   }
   if(next==="guide") {
     main.innerHTML=`<section class="inner"><h1 class="page-title">How to play</h1><div class="panel"><ol class="rules">
-      <li>Drag from the round Start tile to the flag. You can also tap adjacent tiles or use the arrow keys.</li>
-      <li>Move up, down, left, or right. Avoid striped blockers and visit each tile at most once.</li>
-      <li>Pass through every diamond checkpoint before reaching the flag.</li>
+      <li>Drag from the turtle toward the glowing portal. You can also tap adjacent tiles or use the arrow keys to move along the grid.</li>
+      <li>Follow the tile edges, avoid the raised rocks, and visit each tile at most once.</li>
+      <li>Pass through every diamond checkpoint before reaching the portal.</li>
       <li>Use Undo to remove your last step, Undo all or Restart to clear the route, or Hint to see a possible next step.</li>
       <li>The countdown starts when a level opens. Finish before it runs out; your best completion time is saved for each level.</li>
     </ol><p class="copy">Earn three stars with a shortest valid route, two within two moves of it, or one for any other valid route. Checkpoints steadily increase as you progress.</p><button class="action" data-go="levels">Choose a level</button></div></section>`;
@@ -564,14 +502,27 @@ function show(next, focusHeading=true) {
     main.innerHTML=`<section class="inner"><h1 class="page-title">Settings</h1><div class="panel setting"><span><strong>Sound effects</strong><br>Play sounds for moves, checkpoints, controls, and completed puzzles.</span><button class="secondary" id="sound" role="switch" aria-label="Sound effects" aria-checked="${store.sound}">${store.sound?"On":"Off"}</button></div><div class="panel setting"><span><strong>High contrast</strong><br>Make tile boundaries and the route easier to see.</span><button class="secondary" id="contrast" role="switch" aria-label="High contrast" aria-checked="${store.contrast}">${store.contrast?"On":"Off"}</button></div><button data-go="guide" class="secondary">How to play</button><p id="settings-status" class="status" role="status"></p></section>`;
   }
   if(next==="game") {
-    main.innerHTML=`<section class="game"><div class="game-head"><button class="back" data-go="${dailyDate?"home":"levels"}" aria-label="${dailyDate?"Back to home":"Back to levels"}">‹</button>
-      <div><p class="eyebrow">${dailyDate?"Daily puzzle · "+dailyDate:chapters[Math.floor(levelIndex/chapterSize)].name+" · Level "+(levelIndex+1)}</p><h1>${dailyDate?"Daily challenge":levels[levelIndex][0]}</h1></div><div class="counter"><div class="stat-chip timer-chip"><span>TIME LEFT</span><strong id="timer" aria-live="off">01:00</strong></div><div class="stat-chip"><span>MOVES</span><strong id="moves">0</strong></div></div></div>
-      <div class="game-meta"><span>PERSONAL BEST <strong>${store.bestTimes[dailyDate||levelIndex]!==undefined?formatTime(store.bestTimes[dailyDate||levelIndex]):"—"}</strong></span><span>SHORTEST ROUTE <strong>${optimal} moves</strong></span></div>
-      ${boardMarkup(puzzle)}
-      <div class="legend"><span><b>🐢</b>Sea turtle</span><span><b class="destination">🌊</b>Open sea</span><span><b>▧</b>Blocked</span>${puzzle.checkpoints.length?'<span><b class="diamond">◆</b>Checkpoint</span>':""}</div>
-      <p class="status" id="grid-help" role="status"></p>
-      <p class="game-tip">Beat the clock while planning a clean route through every checkpoint.</p>
-      <div class="controls"><button id="undo" class="secondary"><span aria-hidden="true">↶</span>Undo</button><button id="undo-all" class="secondary"><span aria-hidden="true">⟲</span>Undo all</button><button id="hint" class="secondary"><span aria-hidden="true">✦</span>Hint</button><button id="restart" class="secondary"><span aria-hidden="true">↺</span>Restart</button></div></section>`;
+    const terrain=dailyDate?"reef":["sand","reef","deep"][Math.floor(levelIndex/chapterSize)];
+    main.innerHTML=`<section class="game">
+      <header class="game-head">
+        <button class="back" data-go="${dailyDate?"home":"levels"}" aria-label="${dailyDate?"Back to home":"Back to levels"}">‹</button>
+        <div><p class="eyebrow">${dailyDate?"Daily puzzle · "+dailyDate:chapters[Math.floor(levelIndex/chapterSize)].name+" · Level "+(levelIndex+1)}</p><h1>${dailyDate?"Daily challenge":levels[levelIndex][0]}</h1></div>
+        <div class="counter"><div class="stat-chip timer-chip"><span>TIME LEFT</span><strong id="timer" aria-live="off">01:00</strong></div><div class="stat-chip"><span>MOVES</span><strong id="moves">0</strong></div></div>
+      </header>
+      <div class="game-layout">
+        <div class="island-stage terrain-${terrain}">
+          <div class="water-ripples" aria-hidden="true"></div>
+          <div class="island-keel" aria-hidden="true"></div>
+          ${boardMarkup(puzzle)}
+        </div>
+        <aside class="game-tools" aria-label="Puzzle controls">
+          <div class="game-meta"><span>Personal best<strong>${store.bestTimes[dailyDate||levelIndex]!==undefined?formatTime(store.bestTimes[dailyDate||levelIndex]):"—"}</strong></span><span>Shortest route<strong>${optimal} moves</strong></span></div>
+          <p class="status" id="grid-help" role="status"></p>
+          <div class="controls"><button id="undo" class="secondary"><span aria-hidden="true">↶</span>Undo</button><button id="undo-all" class="secondary"><span aria-hidden="true">⟲</span>Undo all</button><button id="hint" class="secondary"><span aria-hidden="true">✦</span>Hint</button><button id="restart" class="secondary"><span aria-hidden="true">↺</span>Restart</button></div>
+          <div class="legend"><span><b aria-hidden="true">🐢</b>Start</span><span><b class="destination" aria-hidden="true">◎</b>Portal</span><span><b aria-hidden="true">▰</b>Rock</span>${puzzle.checkpoints.length?'<span><b class="diamond" aria-hidden="true">◆</b>Checkpoint</span>':""}</div>
+        </aside>
+      </div>
+    </section>`;
     refresh();
     beginTimer();
   }
@@ -642,8 +593,8 @@ function move(i) {
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
   if(route.includes(i)) return reject("You already visited that tile. Use Undo to go back.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the flag.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the flag.",i);
+  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the portal.",i);
+  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the portal.",i);
   route.push(i); hint=-1;
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
@@ -796,18 +747,13 @@ main.addEventListener("keydown",event=>{
 });
 let lastHoveredBtn=null;
 document.addEventListener("mouseover",event=>{
-  const btn=event.target.closest(".play-cta, .daily-cta, .game-btn, .hud-card, .nav button, .sound-pill, .showcase-island");
+  const btn=event.target.closest(".play-cta, .daily-cta, .chapter, .hud-card, .nav button, .sound-pill");
   if(!btn) {lastHoveredBtn=null; return;}
   if(btn===lastHoveredBtn) return;
   lastHoveredBtn=btn;
   if(btn.id==="hero-play") spawnSparks(btn,7);
   playEffect("hover");
 });
-document.addEventListener("pointermove",event=>{
-  if(screen!=="home" || reducedMotion?.matches) return;
-  document.documentElement.style.setProperty("--mx",event.clientX+"px");
-  document.documentElement.style.setProperty("--my",event.clientY+"px");
-},{passive:true});
 const unlockMenuAudio=()=>{
   prepareAudio();
   if(store.sound && screen==="home" && audio?.state==="running") startMenuAmbient();
@@ -825,7 +771,6 @@ window.addEventListener("pageshow",()=>{
 });
 window.addEventListener("resize",()=>{
   const board=main.querySelector(".board");
-  if(screen==="home") renderDemoFrame();
   if(screen==="game") paint(board,puzzle,route,hint);
 });
 syncSoundButtons();
