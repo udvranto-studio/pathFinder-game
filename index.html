@@ -10,47 +10,6 @@
         <link rel="stylesheet" href="./styles.css">
     </head>
     <body>
-        <div class="cursor-glow" aria-hidden="true"></div>
-        <div class="ambient-backdrop" aria-hidden="true">
-            <svg class="ambient-paths" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                    <pattern id="bgGrid" width="60" height="60" patternUnits="userSpaceOnUse">
-                        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(116, 240, 210, 0.08)" stroke-width="1"/>
-                    </pattern>
-                    <linearGradient id="bgRouteA" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#35e3a8" stop-opacity="0"/>
-                        <stop offset="50%" stop-color="#35e3a8" stop-opacity="0.55"/>
-                        <stop offset="100%" stop-color="#69e8f5" stop-opacity="0"/>
-                    </linearGradient>
-                    <linearGradient id="bgRouteB" x1="1" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#ffd573" stop-opacity="0"/>
-                        <stop offset="50%" stop-color="#ffd573" stop-opacity="0.45"/>
-                        <stop offset="100%" stop-color="#35e3a8" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
-                <rect width="1200" height="720" fill="url(#bgGrid)"/>
-                <path class="trace-line trace-a" d="M 60 120 L 240 120 L 240 300 L 420 300 L 420 180 L 660 180 L 660 420 L 900 420" fill="none" stroke="url(#bgRouteA)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <path class="trace-line trace-b" d="M 1080 180 L 900 180 L 900 300 L 720 300 L 720 540 L 480 540 L 480 600 L 240 600" fill="none" stroke="url(#bgRouteB)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle class="node-pulse" cx="240" cy="300" r="5" fill="#46f0b4"/>
-                <circle class="node-pulse delay-1" cx="660" cy="180" r="5" fill="#69e8f5"/>
-                <polygon class="node-diamond" points="900,292 908,300 900,308 892,300" fill="#ffd573"/>
-                <polygon class="node-diamond delay-2" points="480,532 488,540 480,548 472,540" fill="#ffd573"/>
-            </svg>
-            <div class="ambient-orb orb-1"></div>
-            <div class="ambient-orb orb-2"></div>
-            <div class="ambient-orb orb-3"></div>
-            <div class="ocean-wave"></div>
-            <div class="particle-field">
-                <span class="particle p1"></span>
-                <span class="particle p2"></span>
-                <span class="particle p3"></span>
-                <span class="particle p4"></span>
-                <span class="particle p5"></span>
-                <span class="particle p6"></span>
-                <span class="particle p7"></span>
-                <span class="particle p8"></span>
-            </div>
-        </div>
         <div class="app">
             <header class="mast">
                 <button type="button" class="brand" data-go="home">
