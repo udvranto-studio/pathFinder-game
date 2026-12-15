@@ -71,10 +71,9 @@ h1[tabindex="-1"] { outline: none; }
 .sound-icon { margin-right: .3em; }
 main { padding: 28px 0 48px; }
 .page-title { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.045em; }
-.copy, .result-line, .chapter-description { color: var(--muted); }
+.copy, .result-line { color: var(--muted); }
 .copy { margin: 8px 0 16px; }
 
-.home-shell { display: grid; gap: 18px; }
 .home-hero { position: relative; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: #0c303d; }
 .hero-art { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
 .hero-menu {
@@ -124,55 +123,7 @@ progress { width: min(25%, 220px); height: 9px; appearance: none; border: 0; bor
 progress::-webkit-progress-bar { border-radius: inherit; background: var(--line); }
 progress::-webkit-progress-value { border-radius: inherit; background: var(--mint); }
 progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
-.chapter-map {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-  aspect-ratio: 2.38 / 1;
-  min-height: 172px;
-  padding: 0 2%;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: #0a3b4b;
-}
-.chapter-map img {
-  position: absolute;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 65%;
-}
-.chapter-map::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 67%, #082a36e8); pointer-events: none; }
-.chapter {
-  display: grid;
-  align-content: end;
-  justify-items: center;
-  min-width: 0;
-  padding: 8px 2px 13px;
-  border: 0;
-  background: transparent;
-}
-.chapter:focus-visible { outline: none; }
-.chapter:focus-visible span { outline: 2px solid var(--gold); outline-offset: 3px; }
-.chapter span { padding: 6px 15px; border: 1px solid #86cbd456; border-radius: 12px; background: #0a2c38ed; }
-.chapter[aria-pressed="true"] span { border-color: var(--mint); box-shadow: 0 0 18px #6ff5d149; }
-.chapter:hover span { background: #1e5361; }
-.chapter small, .chapter strong { display: block; }
-.chapter small { color: var(--mint); font-size: .7rem; }
-.chapter strong { font-size: .97rem; line-height: 1.25; }
 .panel { padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
-.group { margin-top: 14px; }
-.group h2 { font-size: 1.35rem; margin-bottom: 4px; }
-.time-limit-note { margin: 7px 0 14px; color: var(--gold); font-size: .72rem; font-weight: 750; }
-.level-list { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; }
-.level { min-height: 58px; padding: 5px 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-light); font-weight: 850; }
-.level small { display: block; font-size: .69rem; font-weight: 650; }
-.level.current, .level:hover:enabled { border-color: var(--mint); color: var(--mint); }
-.level:disabled { color: #a9bfc3; background: #0e2831; }
 .rating { color: var(--gold); }
 
 .game-head { display: flex; gap: 13px; align-items: center; margin-bottom: 16px; }
@@ -414,7 +365,6 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .contrast .cell.path { background: #a9f5d4; }
 .contrast .cell.target { background: #21537c; }
 .contrast .segment { background: #006245; box-shadow: 0 0 0 1px white; }
-.contrast .chapter[aria-pressed="true"] span { outline: 2px solid white; }
 .contrast .cell:focus-visible, .contrast .cell.hinted { outline: 2px solid #53008b; outline-offset: -3px; }
 .contrast .cell[aria-invalid="true"] { outline: 2px solid #881c07; outline-offset: -3px; }
 
@@ -434,7 +384,6 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 @media (max-width: 920px) {
   .hero-art { aspect-ratio: auto; }
   .hero-menu { position: static; grid-template-columns: 1fr auto; align-items: center; padding: 13px 16px 16px; }
-  .level-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (max-width: 690px) {
   .app { width: calc(100% - 28px); }
@@ -442,8 +391,6 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   main { padding-top: 16px; }
   .hero-menu { grid-template-columns: 1fr; }
   .hud-strip { grid-template-columns: 1fr; gap: 7px; }
-  .chapter span { padding: 5px 6px; }
-  .chapter strong { font-size: .79rem; }
   .game-layout { grid-template-columns: 1fr; }
   .status { min-height: 2.7em; margin: 9px 0; }
   .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
