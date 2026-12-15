@@ -41,6 +41,7 @@ const levels = chapters.flatMap(chapter=>chapter.levels);
 const chapterSize = 10;
 const storageKey = "pathfinder-web-v1";
 const main = document.querySelector("#main");
+const mast = document.querySelector(".mast");
 let store = {stars:{},daily:{},sound:true,drafts:{},contrast:false,bestTimes:{},draftRemaining:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -92,6 +93,8 @@ function syncSoundButtons() {
   }
 }
 
+function onMenu() {return screen==="home" || screen==="levels";}
+
 function stopMenuAmbient() {
   if(ambientTimer) {clearInterval(ambientTimer); ambientTimer=null;}
   if(ambientGain && audio && audio.state!=="closed") {
@@ -100,7 +103,7 @@ function stopMenuAmbient() {
 }
 
 function tickAmbientNote() {
-  if(!store.sound || screen!=="home" || document.hidden || !audio || audio.state!=="running" || !ambientGain) return;
+  if(!store.sound || !onMenu() || document.hidden || !audio || audio.state!=="running" || !ambientGain) return;
   const now=audio.currentTime;
   const freq=ambientChords[ambientStep % ambientChords.length];
   ambientStep++;
@@ -118,7 +121,7 @@ function tickAmbientNote() {
 }
 
 function startMenuAmbient() {
-  if(!store.sound || screen!=="home" || document.hidden || !audio || audio.state!=="running") return;
+  if(!store.sound || !onMenu() || document.hidden || !audio || audio.state!=="running") return;
   if(!ambientGain) {
     ambientGain=audio.createGain();
     ambientGain.gain.value=0.0001;
@@ -401,75 +404,80 @@ function fastestBestTime() {
   const times=Object.values(store.bestTimes).filter(v=>Number.isFinite(v));
   return times.length ? formatTime(Math.min(...times)) : "—";
 }
+function menuActions() {
+  const progress=campaignStats();
+  const nextIndex=campaignIndex();
+  const nextLevelTitle=levels[nextIndex][0];
+  const isFinished=progress.total===levels.length;
+  const isContinuing=!isFinished && (progress.total>0 || !!store.drafts["level:0"]);
+  const playHeading=isFinished?"Replay Finale":isContinuing?"Continue":"Play Now";
+  const playSub=isFinished?"All 30 levels unlocked":"Level "+String(nextIndex+1).padStart(2,"0")+" · "+nextLevelTitle;
+  const day=dateKey(), solvedToday=!!store.daily[day], dayStreak=streak();
+  const bestRecord=fastestBestTime();
+  const activeDraftCount=Object.keys(store.drafts).length;
+  const pct=Math.round((progress.total/levels.length)*100);
+  return `<div class="map-actions">
+        <div class="cta-cluster">
+          <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
+            <span aria-hidden="true">▶</span>
+            <span>${playHeading}<small>${playSub}</small></span>
+          </button>
+          <button type="button" class="daily-cta" data-go="daily">
+            <span aria-hidden="true">☀</span>
+            <span>Daily Challenge<small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
+          </button>
+        </div>
+
+    <section class="hud-strip" aria-label="Player progress summary">
+      <button type="button" class="hud-card" data-go="levels">
+        <span class="hud-ico mint" aria-hidden="true">★</span>
+        <span class="hud-meta">
+          <span>Campaign Progress</span>
+          <strong>${progress.total} / ${levels.length} Levels · ${progress.stars} ★</strong>
+          <small>${pct}% cleared across 3 chapters</small>
+          <span class="mini-meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
+        </span>
+      </button>
+      <button type="button" class="hud-card" data-go="daily">
+        <span class="hud-ico gold" aria-hidden="true">☀</span>
+        <span class="hud-meta">
+          <span>Daily Tide Quest</span>
+          <strong>${solvedToday?"Completed Today":"Ready to Play"}</strong>
+          <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
+        </span>
+      </button>
+        <button type="button" class="hud-card" data-level="${nextIndex}">
+        <span class="hud-ico aqua" aria-hidden="true">⏱</span>
+        <span class="hud-meta">
+          <span>Speedrun &amp; Resume</span>
+          <strong>Best Time: ${bestRecord}</strong>
+          <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
+        </span>
+      </button>
+    </section>
+  </div>`;
+}
+
 function show(next, focusHeading=true) {
   if(screen==="game"&&next!=="game") pauseTimer(next!=="complete"&&next!=="timeout");
-  if(next!=="home") stopMenuAmbient();
   screen=next; drag=null;
+  if(!onMenu()) stopMenuAmbient();
+  mast.hidden=next==="home";
   syncSoundButtons();
   document.querySelectorAll(".nav button").forEach(btn=>{
     if (btn.dataset.go===next || (btn.dataset.go==="levels" && ["game","complete","timeout"].includes(next) && !dailyDate)) btn.setAttribute("aria-current","page");
     else btn.removeAttribute("aria-current");
   });
   if(next==="home") {
-    const progress=campaignStats();
-    const nextIndex=campaignIndex();
-    const nextLevelTitle=levels[nextIndex][0];
-    const isFinished=progress.total===levels.length;
-    const isContinuing=!isFinished && (progress.total>0 || !!store.drafts["level:0"]);
-    const playHeading=isFinished?"Replay Finale":isContinuing?"Continue":"Play Now";
-    const playSub=isFinished?"All 30 levels unlocked":"Level "+String(nextIndex+1).padStart(2,"0")+" · "+nextLevelTitle;
-    const day=dateKey(), solvedToday=!!store.daily[day], dayStreak=streak();
-    const bestRecord=fastestBestTime();
-    const activeDraftCount=Object.keys(store.drafts).length;
-    const pct=Math.round((progress.total/levels.length)*100);
-    main.innerHTML=`<div class="home-shell">
-      <section class="home-hero" aria-labelledby="home-title">
-        <h1 id="home-title" class="sr-only">PathFinder · Offline route puzzles</h1>
+    main.innerHTML=`<section class="entrance" aria-labelledby="home-title">
+      <div class="home-hero">
+        <h1 id="home-title" class="sr-only">PathFinder</h1>
         <img class="hero-art" src="./assets/hero-banner.jpg" alt="" width="1344" height="756">
         <div class="hero-menu">
-          <p>Guide the turtle through every checkpoint and reach the open sea.</p>
-          <div class="cta-cluster">
-            <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
-              <span aria-hidden="true">▶</span>
-              <span>${playHeading}<small>${playSub}</small></span>
-            </button>
-            <button type="button" class="daily-cta" data-go="daily">
-              <span aria-hidden="true">☀</span>
-              <span>Daily Challenge<small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
-            </button>
-          </div>
+          <button type="button" class="play-cta" id="enter-game" data-go="levels">Enter the Game <span aria-hidden="true">→</span></button>
         </div>
-      </section>
-
-      <section class="hud-strip" aria-label="Player progress summary">
-        <button type="button" class="hud-card" data-go="levels">
-          <span class="hud-ico mint" aria-hidden="true">★</span>
-          <span class="hud-meta">
-            <span>Campaign Progress</span>
-            <strong>${progress.total} / ${levels.length} Levels · ${progress.stars} ★</strong>
-            <small>${pct}% cleared across 3 chapters</small>
-            <span class="mini-meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
-          </span>
-        </button>
-        <button type="button" class="hud-card" data-go="daily">
-          <span class="hud-ico gold" aria-hidden="true">☀</span>
-          <span class="hud-meta">
-            <span>Daily Tide Quest</span>
-            <strong>${solvedToday?"Completed Today":"Ready to Play"}</strong>
-            <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
-          </span>
-        </button>
-          <button type="button" class="hud-card" data-level="${nextIndex}">
-          <span class="hud-ico aqua" aria-hidden="true">⏱</span>
-          <span class="hud-meta">
-            <span>Speedrun &amp; Resume</span>
-            <strong>Best Time: ${bestRecord}</strong>
-            <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
-          </span>
-        </button>
-      </section>
-    </div>`;
-    if(store.sound && audio?.state==="running") startMenuAmbient();
+      </div>
+    </section>`;
   }
   if(next==="levels") {
     const {total,stars}=campaignStats();
@@ -478,6 +486,7 @@ function show(next, focusHeading=true) {
     main.innerHTML=`<section class="world-map"><header class="map-head"><div><h1 class="page-title">Choose a level</h1>
       <p class="copy">${total} of ${levels.length} levels complete · ${stars} of ${levels.length*3} stars earned</p></div>
       <progress max="${levels.length}" value="${total}" aria-label="Campaign progress"></progress></header>
+      ${menuActions()}
       <nav class="chapter-map" aria-label="Campaign chapters">
         <img src="./assets/chapters-diorama.jpg" alt="" width="1344" height="756">
         ${chapters.map((entry,i)=>`<button type="button" class="chapter" data-chapter="${i}" aria-pressed="${i===selectedChapter}"><span><small>${entry.name}</small><strong>${entry.title}</strong></span></button>`).join("")}
@@ -505,7 +514,7 @@ function show(next, focusHeading=true) {
     const terrain=dailyDate?"reef":["sand","reef","deep"][Math.floor(levelIndex/chapterSize)];
     main.innerHTML=`<section class="game">
       <header class="game-head">
-        <button class="back" data-go="${dailyDate?"home":"levels"}" aria-label="${dailyDate?"Back to home":"Back to levels"}">‹</button>
+        <button class="back" data-go="levels" aria-label="Back to levels">‹</button>
         <div><p class="eyebrow">${dailyDate?"Daily puzzle · "+dailyDate:chapters[Math.floor(levelIndex/chapterSize)].name+" · Level "+(levelIndex+1)}</p><h1>${dailyDate?"Daily challenge":levels[levelIndex][0]}</h1></div>
         <div class="counter"><div class="stat-chip timer-chip"><span>TIME LEFT</span><strong id="timer" aria-live="off">01:00</strong></div><div class="stat-chip"><span>MOVES</span><strong id="moves">0</strong></div></div>
       </header>
@@ -529,7 +538,7 @@ function show(next, focusHeading=true) {
   if(next==="timeout") {
     main.innerHTML=`<section class="game panel completion timeout"><p class="eyebrow">${dailyDate?dailyDate:"Level "+(levelIndex+1)}</p><h1 class="page-title">Time is up</h1>
       <p class="result-line">The countdown ran out before the route was complete. Try again with a fresh clock.</p>
-      <div class="actions"><button class="action" id="retry">Retry level</button><button class="secondary" data-go="${dailyDate?"home":"levels"}">${dailyDate?"Back to home":"Level select"}</button></div></section>`;
+      <div class="actions"><button class="action" id="retry">Retry level</button><button class="secondary" data-go="levels">Level select</button></div></section>`;
   }
   if(next==="complete") {
     const canAdvance=!dailyDate && levelIndex+1<levels.length;
@@ -539,9 +548,10 @@ function show(next, focusHeading=true) {
       <p class="result-line">${result.moves} moves · Time used ${formatTime(result.time)} · Shortest route ${optimal} moves</p>
       <p class="best-result ${result.newBest?"new-best":""}">${result.newBest?"✦ New personal best":"Personal best · "+formatTime(result.bestTime)}</p>
       ${result.saved?"":'<p role="status">Progress is available for this session. Your browser blocked local saving.</p>'}
-      <div class="actions">${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next level </button>`:`<button class="action" data-go="${dailyDate?"home":"levels"}">${dailyDate?"Back to home":"Level select"}</button>`}
+      <div class="actions">${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next level </button>`:`<button class="action" data-go="levels">Level select</button>`}
       <button class="secondary" id="replay">Replay</button></div></section>`;
   }
+  if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
   const heading=main.querySelector("h1");
   heading.tabIndex=-1;
   if(focusHeading) {
@@ -645,7 +655,7 @@ document.addEventListener("click",event=>{
   prepareAudio();
   const go=btn.dataset.go;
   if(go==="daily") {playEffect("play"); const day=dateKey(); start(dailyLevel(day),day); return;}
-  if(go) {playEffect("select"); show(go); return;}
+  if(go) {playEffect(btn.id==="enter-game"?"play":"select"); show(go); return;}
   if(btn.dataset.chapter!==undefined) {
     playEffect("select");
     selectedChapter=Number(btn.dataset.chapter);
@@ -671,7 +681,7 @@ document.addEventListener("click",event=>{
       prepareAudio();
       if(soundOutput && audio) soundOutput.gain.setValueAtTime(.65,audio.currentTime);
       playEffect("start");
-      if(screen==="home") startMenuAmbient();
+      if(onMenu()) startMenuAmbient();
     } else {
       stopMenuAmbient();
       if(soundOutput && audio) soundOutput.gain.setValueAtTime(0,audio.currentTime);
@@ -756,18 +766,18 @@ document.addEventListener("mouseover",event=>{
 });
 const unlockMenuAudio=()=>{
   prepareAudio();
-  if(store.sound && screen==="home" && audio?.state==="running") startMenuAmbient();
+  if(store.sound && onMenu() && audio?.state==="running") startMenuAmbient();
 };
 document.addEventListener("pointerdown",unlockMenuAudio,{once:true,passive:true});
 document.addEventListener("keydown",unlockMenuAudio,{once:true});
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden) stopMenuAmbient();
-  else if(screen==="home" && store.sound && audio?.state==="running") startMenuAmbient();
+  else if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
 });
 window.addEventListener("pagehide",()=>{pauseTimer(true); stopMenuAmbient();});
 window.addEventListener("pageshow",()=>{
   if(screen==="game"&&!timerStartedAt) beginTimer();
-  if(screen==="home"&&store.sound&&audio?.state==="running") startMenuAmbient();
+  if(onMenu()&&store.sound&&audio?.state==="running") startMenuAmbient();
 });
 window.addEventListener("resize",()=>{
   const board=main.querySelector(".board");
