@@ -423,8 +423,8 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .map-actions .cta-cluster {
   position: fixed;
   z-index: 4;
-  left: max(16px, env(safe-area-inset-left));
-  right: max(16px, env(safe-area-inset-right));
+  left: max(7vw, (100% - 1080px) / 2, env(safe-area-inset-left));
+  right: max(7vw, (100% - 1080px) / 2, env(safe-area-inset-right));
   bottom: calc(20px + env(safe-area-inset-bottom));
   justify-content: space-between;
   flex-wrap: nowrap;
@@ -434,6 +434,15 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   flex: 0 1 230px;
   pointer-events: auto;
   filter: drop-shadow(0 5px 9px #03161eb3);
+}
+@keyframes map-button-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.055); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-actions .cta-cluster > button {
+    animation: map-button-pulse 2.2s ease-in-out infinite;
+  }
 }
 .map-actions .cta-cluster > button:hover { filter: brightness(1.1) drop-shadow(0 5px 9px #03161eb3); }
 .map-progress > summary {
@@ -519,9 +528,9 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 @media (max-width: 690px) {
   .entrance .hero-menu { padding: 16px; }
   .map-actions .cta-cluster {
-    left: max(10px, env(safe-area-inset-left));
-    right: max(10px, env(safe-area-inset-right));
-    gap: 8px;
+    left: max(5vw, env(safe-area-inset-left));
+    right: max(5vw, env(safe-area-inset-right));
+    gap: 16px;
   }
   .map-actions .cta-cluster small { display: none; }
   .map-actions .cta-cluster > button {
