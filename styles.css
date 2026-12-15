@@ -423,13 +423,17 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
     font-size: .9rem;
   }
 }
-@keyframes map-button-pulse {
+@keyframes button-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.055); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .entrance .play-cta {
+    animation: button-pulse 1.8s ease-in-out infinite;
+  }
+  .entrance .play-cta:active { animation: none; transform: scale(.97); }
   .map-actions .cta-cluster > button {
-    animation: map-button-pulse 2.2s ease-in-out infinite;
+    animation: button-pulse 2.2s ease-in-out infinite;
   }
 }
 .map-actions .cta-cluster > button:hover { filter: brightness(1.1) drop-shadow(0 5px 9px #03161eb3); }
