@@ -55,7 +55,7 @@ if(store.challengeVersion!==3) {
   store.challengeVersion=3;
   try {localStorage.setItem(storageKey,JSON.stringify(store));} catch {}
 }
-let screen = "home", puzzle, levelIndex, dailyDate, route, hint, optimal, result, drag, selectedChapter;
+let screen = "home", puzzle, levelIndex, dailyDate, route, hint, optimal, result, drag;
 let remainingMs=0,levelTimeLimitMs=60000,timerStartedAt=0,timerInterval=null;
 const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 document.documentElement.classList.toggle("contrast",store.contrast);
@@ -154,7 +154,7 @@ function prepareAudio() {
   }
   if(audio.state!=="running" && audio.state!=="closed" && !resumingAudio) {
     resumingAudio=audio.resume().then(()=>{
-      if(store.sound && screen==="home") startMenuAmbient();
+      if(store.sound && onMenu()) startMenuAmbient();
     }).catch(()=>{}).finally(()=>{resumingAudio=null;});
   } else if(audio.state==="running" && screen==="home") {
     startMenuAmbient();
@@ -417,19 +417,19 @@ function menuActions() {
   const activeDraftCount=Object.keys(store.drafts).length;
   const pct=Math.round((progress.total/levels.length)*100);
   return `<div class="map-actions">
-        <div class="cta-cluster">
-          <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
-            <span aria-hidden="true">▶</span>
-            <span>${playHeading}<small>${playSub}</small></span>
-          </button>
-          <button type="button" class="daily-cta" data-go="daily">
-            <span aria-hidden="true">☀</span>
-            <span>Daily Challenge<small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
-          </button>
-        </div>
+    <div class="cta-cluster">
+      <button type="button" id="hero-play" class="play-cta" data-level="${nextIndex}">
+        <span aria-hidden="true">▶</span>
+        <span>${playHeading}<small>${playSub}</small></span>
+      </button>
+      <button type="button" class="daily-cta" data-go="daily">
+        <span aria-hidden="true">☀</span>
+        <span>Daily Challenge<small>${solvedToday?"Solved · "+dayStreak+"-day streak":dayStreak?dayStreak+"-day streak active":"New puzzle today"}</small></span>
+      </button>
+    </div>
 
     <section class="hud-strip" aria-label="Player progress summary">
-      <button type="button" class="hud-card" data-go="levels">
+      <button type="button" class="hud-card" data-map-chapter="${Math.floor(nextIndex/chapterSize)}">
         <span class="hud-ico mint" aria-hidden="true">★</span>
         <span class="hud-meta">
           <span>Campaign Progress</span>
@@ -446,7 +446,7 @@ function menuActions() {
           <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
         </span>
       </button>
-        <button type="button" class="hud-card" data-level="${nextIndex}">
+      <button type="button" class="hud-card" data-level="${nextIndex}">
         <span class="hud-ico aqua" aria-hidden="true">⏱</span>
         <span class="hud-meta">
           <span>Speedrun &amp; Resume</span>
@@ -458,7 +458,48 @@ function menuActions() {
   </div>`;
 }
 
-function show(next, focusHeading=true) {
+function coastalMap(nextIndex) {
+  const stopsX=[34, 64, 73, 53, 27, 36, 65, 73, 55, 33];
+  return chapters.map((chapter,chapterIndex)=>{
+    const firstLevel=chapterIndex*chapterSize;
+    const stops=chapter.levels.map((level,j)=>({
+      level,
+      i:firstLevel+j,
+      x:stopsX[j],
+      y:7+j*9.5
+    }));
+    const points=[{x:50,y:0},...stops,{x:50,y:100}];
+    const line=points.slice(1).reduce((path,{x,y},i)=>{
+      const previous=points[i], mid=(previous.y+y)/2;
+      return path+` C ${previous.x} ${mid}, ${x} ${mid}, ${x} ${y}`;
+    },"M 50 0");
+    return `<section class="coast-region" aria-labelledby="coast-chapter-${chapterIndex}">
+      <header class="coast-region-head">
+        <h2 id="coast-chapter-${chapterIndex}" tabindex="-1">${chapter.title}</h2>
+        <p>${chapter.name} · ${chapter.description}</p>
+        <p>${formatTime(levelTimeLimit(firstLevel))}–${formatTime(levelTimeLimit(firstLevel+stops.length-1))} per level</p>
+      </header>
+      <div class="coast-stops">
+        <svg class="coast-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="coast-line-shadow" d="${line}"></path>
+          <path class="coast-line-trail" d="${line}"></path>
+        </svg>
+        ${stops.map(({level,i,x,y})=>{
+          const stars=store.stars[i]||0, open=unlocked(i);
+          const next=i===nextIndex && open && !stars;
+          const state=stars?stars+" of 3 stars":open?store.drafts["level:"+i]?"Resume":next?"Next":"Play":"Locked";
+          return `<div class="coast-stop" style="--x:${x}%;--y:${y}%">
+            <button type="button" class="${stars?"cleared":next?"next-stop":""}" data-level="${i}" ${open?"":"disabled"}
+              aria-label="Level ${i+1}, ${level[0]}, ${state}">
+              ${String(i+1).padStart(2,"0")}<small>${stars?starText(stars):state}</small>
+            </button>
+          </div>`;
+        }).join("")}
+      </div>
+    </section>`;
+  }).join("");
+}
+function show(next) {
   if(screen==="game"&&next!=="game") pauseTimer(next!=="complete"&&next!=="timeout");
   screen=next; drag=null;
   if(!onMenu()) stopMenuAmbient();
@@ -481,22 +522,17 @@ function show(next, focusHeading=true) {
   }
   if(next==="levels") {
     const {total,stars}=campaignStats();
-    selectedChapter ??= Math.floor(campaignIndex()/chapterSize);
-    const chapter=chapters[selectedChapter];
     main.innerHTML=`<section class="world-map"><header class="map-head"><div><h1 class="page-title">Choose a level</h1>
       <p class="copy">${total} of ${levels.length} levels complete · ${stars} of ${levels.length*3} stars earned</p></div>
       <progress max="${levels.length}" value="${total}" aria-label="Campaign progress"></progress></header>
       ${menuActions()}
-      <nav class="chapter-map" aria-label="Campaign chapters">
-        <img src="./assets/chapters-diorama.jpg" alt="" width="1344" height="756">
-        ${chapters.map((entry,i)=>`<button type="button" class="chapter" data-chapter="${i}" aria-pressed="${i===selectedChapter}"><span><small>${entry.name}</small><strong>${entry.title}</strong></span></button>`).join("")}
+      <nav class="coast-jumps" aria-label="Campaign chapters">
+        ${chapters.map((chapter,i)=>`<button type="button" class="secondary coast-jump" data-map-chapter="${i}">
+          ${chapter.title}<small>${chapter.name}</small>
+        </button>`).join("")}
       </nav>
-      <section class="panel group"><h2>${chapter.title}</h2><p class="chapter-description">${chapter.description}</p>
-      <p class="time-limit-note">TIME LIMIT · ${formatTime(levelTimeLimit(selectedChapter*chapterSize))}–${formatTime(levelTimeLimit(selectedChapter*chapterSize+chapter.levels.length-1))} per level</p>
-      <div class="level-list">${chapter.levels.map((level,j)=>{
-        const i=selectedChapter*chapterSize+j, stars=store.stars[i]||0;
-        return `<button class="level ${!stars&&unlocked(i)?"current":""}" data-level="${i}" ${unlocked(i)?"":"disabled"} aria-label="Level ${i+1}, ${level[0]}, ${unlocked(i)?stars+" of 3 stars":"locked"}">${String(i+1).padStart(2,"0")}<small class="${stars?"rating":""}">${stars?starText(stars):unlocked(i)?store.drafts["level:"+i]?"Resume":"Play":"Locked"}</small></button>`;
-      }).join("")}</div></section></section>`;
+      <div class="coast-route">${coastalMap(campaignIndex())}</div>
+    </section>`;
   }
   if(next==="guide") {
     main.innerHTML=`<section class="inner"><h1 class="page-title">How to play</h1><div class="panel"><ol class="rules">
@@ -554,14 +590,11 @@ function show(next, focusHeading=true) {
   if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
   const heading=main.querySelector("h1");
   heading.tabIndex=-1;
-  if(focusHeading) {
-    window.scrollTo(0,0);
-    heading.focus({preventScroll:true});
-  }
+  window.scrollTo(0,0);
+  heading.focus({preventScroll:true});
 }
 function start(i,day=null) {
   levelIndex=i; dailyDate=day;
-  if(!day) selectedChapter=Math.floor(i/chapterSize);
   puzzle=boardData(campaignRows(day?dailyRows(day):levels[i][1],i));
   levelTimeLimitMs=levelTimeLimit(i);
   const saved=store.drafts[draftKey()];
@@ -656,11 +689,11 @@ document.addEventListener("click",event=>{
   const go=btn.dataset.go;
   if(go==="daily") {playEffect("play"); const day=dateKey(); start(dailyLevel(day),day); return;}
   if(go) {playEffect(btn.id==="enter-game"?"play":"select"); show(go); return;}
-  if(btn.dataset.chapter!==undefined) {
+  if(btn.dataset.mapChapter!==undefined) {
     playEffect("select");
-    selectedChapter=Number(btn.dataset.chapter);
-    show("levels",false);
-    main.querySelector('[aria-pressed="true"]').focus();
+    const heading=document.getElementById("coast-chapter-"+btn.dataset.mapChapter);
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start"});
     return;
   }
   if(btn.dataset.level!==undefined) {
@@ -757,7 +790,7 @@ main.addEventListener("keydown",event=>{
 });
 let lastHoveredBtn=null;
 document.addEventListener("mouseover",event=>{
-  const btn=event.target.closest(".play-cta, .daily-cta, .chapter, .hud-card, .nav button, .sound-pill");
+  const btn=event.target.closest(".play-cta, .daily-cta, .coast-jump, .hud-card, .nav button, .sound-pill");
   if(!btn) {lastHoveredBtn=null; return;}
   if(btn===lastHoveredBtn) return;
   lastHoveredBtn=btn;
