@@ -428,33 +428,36 @@ function menuActions() {
       </button>
     </div>
 
-    <section class="hud-strip" aria-label="Player progress summary">
-      <button type="button" class="hud-card" data-map-chapter="${Math.floor(nextIndex/chapterSize)}">
-        <span class="hud-ico mint" aria-hidden="true">★</span>
-        <span class="hud-meta">
-          <span>Campaign Progress</span>
-          <strong>${progress.total} / ${levels.length} Levels · ${progress.stars} ★</strong>
-          <small>${pct}% cleared across 3 chapters</small>
-          <span class="mini-meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
-        </span>
-      </button>
-      <button type="button" class="hud-card" data-go="daily">
-        <span class="hud-ico gold" aria-hidden="true">☀</span>
-        <span class="hud-meta">
-          <span>Daily Tide Quest</span>
-          <strong>${solvedToday?"Completed Today":"Ready to Play"}</strong>
-          <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
-        </span>
-      </button>
-      <button type="button" class="hud-card" data-level="${nextIndex}">
-        <span class="hud-ico aqua" aria-hidden="true">⏱</span>
-        <span class="hud-meta">
-          <span>Speedrun &amp; Resume</span>
-          <strong>Best Time: ${bestRecord}</strong>
-          <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
-        </span>
-      </button>
-    </section>
+    <details class="map-progress"${window.matchMedia("(max-width: 690px)").matches?"":" open"}>
+      <summary>Progress &amp; records</summary>
+      <section class="hud-strip" aria-label="Player progress summary">
+        <button type="button" class="hud-card" data-map-chapter="${Math.floor(nextIndex/chapterSize)}">
+          <span class="hud-ico mint" aria-hidden="true">★</span>
+          <span class="hud-meta">
+            <span>Campaign Progress</span>
+            <strong>${progress.total} / ${levels.length} Levels · ${progress.stars} ★</strong>
+            <small>${pct}% cleared across 3 chapters</small>
+            <span class="mini-meter" aria-hidden="true"><i style="width:${pct}%"></i></span>
+          </span>
+        </button>
+        <button type="button" class="hud-card" data-go="daily">
+          <span class="hud-ico gold" aria-hidden="true">☀</span>
+          <span class="hud-meta">
+            <span>Daily Tide Quest</span>
+            <strong>${solvedToday?"Completed Today":"Ready to Play"}</strong>
+            <small>${dayStreak?dayStreak+"-day active streak":"Start your daily streak today"}</small>
+          </span>
+        </button>
+        <button type="button" class="hud-card" data-level="${nextIndex}">
+          <span class="hud-ico aqua" aria-hidden="true">⏱</span>
+          <span class="hud-meta">
+            <span>Speedrun &amp; Resume</span>
+            <strong>Best Time: ${bestRecord}</strong>
+            <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
+          </span>
+        </button>
+      </section>
+    </details>
   </div>`;
 }
 
