@@ -419,6 +419,19 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .entrance .play-cta { min-height: 55px; padding-inline: 24px; font-size: clamp(1rem, 3vw, 1.2rem); }
 .map-actions { display: grid; gap: 12px; margin-bottom: 22px; }
 .map-actions .cta-cluster > button { flex: 0 1 230px; }
+.map-progress > summary {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  font-weight: 750;
+  cursor: pointer;
+}
+.map-progress[open] > summary { margin-bottom: 8px; }
+@media (min-width: 691px) {
+  .map-progress[open] > summary { display: none; }
+}
 
 .coast-jumps {
   display: grid;
@@ -488,6 +501,14 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .contrast .coast-stop button { border-color: white; }
 @media (max-width: 690px) {
   .entrance .hero-menu { padding: 16px; }
-  .map-actions .cta-cluster > button { flex: 1 1 135px; }
+  .map-actions .cta-cluster { gap: 8px; }
+  .map-actions .cta-cluster > button {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+  }
   .coast-jump { padding-inline: 4px; font-size: .8rem; }
 }
