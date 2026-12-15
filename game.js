@@ -547,7 +547,17 @@ function show(next) {
     </ol><p class="copy">Earn three stars with a shortest valid route, two within two moves of it, or one for any other valid route. Checkpoints steadily increase as you progress.</p><button class="action" data-go="levels">Choose a level</button></div></section>`;
   }
   if(next==="settings") {
-    main.innerHTML=`<section class="inner"><h1 class="page-title">Settings</h1><div class="panel setting"><span><strong>Sound effects</strong><br>Play sounds for moves, checkpoints, controls, and completed puzzles.</span><button class="secondary" id="sound" role="switch" aria-label="Sound effects" aria-checked="${store.sound}">${store.sound?"On":"Off"}</button></div><div class="panel setting"><span><strong>High contrast</strong><br>Make tile boundaries and the route easier to see.</span><button class="secondary" id="contrast" role="switch" aria-label="High contrast" aria-checked="${store.contrast}">${store.contrast?"On":"Off"}</button></div><button data-go="guide" class="secondary">How to play</button><p id="settings-status" class="status" role="status"></p></section>`;
+    main.innerHTML=`<section class="inner"><h1 class="page-title">Settings</h1><div class="panel setting"><span><strong>Sound effects</strong><br>Play sounds for moves, checkpoints, controls, and completed puzzles.</span><button class="secondary" id="sound" role="switch" aria-label="Sound effects" aria-checked="${store.sound}">${store.sound?"On":"Off"}</button></div><div class="panel setting"><span><strong>High contrast</strong><br>Make tile boundaries and the route easier to see.</span><button class="secondary" id="contrast" role="switch" aria-label="High contrast" aria-checked="${store.contrast}">${store.contrast?"On":"Off"}</button></div><p id="settings-status" role="status"></p>
+      <h2 class="settings-heading">Help &amp; information</h2>
+      <nav class="settings-guide" aria-label="Player guide"></nav></section>`;
+    const shortcuts=main.querySelector(".settings-guide");
+    for(const item of guideMenu.children) {
+      const button=item.cloneNode(true);
+      button.className="secondary";
+      button.setAttribute("aria-haspopup","dialog");
+      shortcuts.append(button);
+    }
+    shortcuts.addEventListener("click",openGuide);
   }
   if(next==="game") {
     const terrain=dailyDate?"reef":["sand","reef","deep"][Math.floor(levelIndex/chapterSize)];
