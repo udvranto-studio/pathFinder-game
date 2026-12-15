@@ -597,8 +597,9 @@ function show(next) {
       <p class="result-line">${result.moves} moves · Time used ${formatTime(result.time)} · Shortest route ${optimal} moves</p>
       <p class="best-result ${result.newBest?"new-best":""}">${result.newBest?"✦ New personal best":"Personal best · "+formatTime(result.bestTime)}</p>
       ${result.saved?"":'<p role="status">Progress is available for this session. Your browser blocked local saving.</p>'}
-      <div class="actions">${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next level </button>`:`<button class="action" data-go="levels">Level select</button>`}
-      <button class="secondary" id="replay">Replay</button></div></section>`;
+      <div class="actions">${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next level</button>`:""}
+      <button class="secondary" id="replay">Replay</button>
+      <button class="${canAdvance?"secondary":"action"}" data-go="levels">Back</button></div></section>`;
   }
   if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
   const heading=main.querySelector("h1");
