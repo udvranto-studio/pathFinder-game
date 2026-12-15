@@ -463,3 +463,84 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 @media (prefers-reduced-motion: reduce) {
   .spark-dot { display: none; animation: none; }
 }
+
+/* Entrance and campaign navigation */
+.mast[hidden] { display: none; }
+.entrance { display: grid; align-content: center; min-height: calc(100svh - 76px); }
+.entrance .hero-art { aspect-ratio: 16 / 9; }
+.entrance .hero-menu { left: 0; right: 0; bottom: 0; justify-items: center; padding: 30px 16px 22px; background: linear-gradient(transparent, #061f2aed 65%); }
+.entrance .play-cta { min-height: 55px; padding-inline: 24px; font-size: clamp(1rem, 3vw, 1.2rem); }
+.map-actions { display: grid; gap: 12px; margin-bottom: 22px; }
+.map-actions .cta-cluster > button { flex: 0 1 230px; }
+
+.coast-jumps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+.coast-jump { padding: 6px 8px; font-size: .9rem; }
+.coast-jump small { display: block; color: var(--muted); font-size: .72rem; }
+.coast-route {
+  position: relative;
+  isolation: isolate;
+  max-width: 720px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #0c414e;
+}
+.coast-region {
+  --shore: #bdedcf;
+  --water: #176779;
+  --deep: #0a3648;
+  --land: #618b59;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 0 28%, var(--land) 0%, transparent 46%),
+    radial-gradient(ellipse at 100% 72%, var(--land) 0%, transparent 42%),
+    repeating-radial-gradient(ellipse at 48% 46%, #d6fbeb15 0 1px, transparent 2px 33px),
+    linear-gradient(150deg, var(--deep), var(--water) 48%, var(--deep));
+}
+.coast-region:nth-of-type(2) { --water: #187479; --deep: #0b3949; --land: #857157; --shore: #ffe4a7; }
+.coast-region:nth-of-type(3) { --water: #245a76; --deep: #142b4c; --land: #505c7f; --shore: #c4dbff; }
+.coast-region + .coast-region { border-top: 1px solid #b7e7e947; }
+.coast-region-head { position: relative; padding: 22px 16px 12px; text-align: center; background: #09232cd9; }
+.coast-region-head h2 { color: var(--shore); }
+.coast-region-head p { margin-top: 6px; color: var(--muted); font-size: .84rem; }
+.coast-region-head h2:focus { outline: none; }
+.coast-stops { position: relative; height: 820px; }
+.coast-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.coast-line path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.coast-line-shadow { stroke: #092f40; stroke-width: 10px; }
+.coast-line-trail { stroke: var(--shore); stroke-width: 3px; stroke-dasharray: 2px 9px; }
+.coast-stop { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+.coast-stop button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 68px;
+  min-height: 56px;
+  padding: 5px 9px;
+  border: 2px solid #8aadbf;
+  border-radius: 19px 19px 15px 15px;
+  background: linear-gradient(#244b63, #16354b);
+  box-shadow: 0 4px #071f2a, 0 8px 14px #061b2766;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.coast-stop button:not(:disabled):hover { filter: brightness(1.18); }
+.coast-stop small { margin-top: 3px; color: #d6e5e7; font-size: .67rem; }
+.coast-stop .cleared { border-color: var(--shore); background: linear-gradient(#246b61, #103e43); }
+.coast-stop .cleared small { color: var(--gold); letter-spacing: .06em; }
+.coast-stop .next-stop { border-color: #fff1bd; color: #2e270e; background: linear-gradient(#fff0be, #efb565); box-shadow: 0 4px #875e27, 0 0 0 7px #ffe6a644; }
+.coast-stop .next-stop small { color: inherit; }
+.contrast .coast-line-trail { stroke: white; }
+.contrast .coast-stop button { border-color: white; }
+@media (max-width: 690px) {
+  .entrance .hero-menu { padding: 16px; }
+  .map-actions .cta-cluster > button { flex: 1 1 135px; }
+  .coast-jump { padding-inline: 4px; font-size: .8rem; }
+}
