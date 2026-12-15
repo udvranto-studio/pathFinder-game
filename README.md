@@ -278,6 +278,6 @@ pathFinder-game/
 
 <br />
 
-<sub>Built with care by <strong>Pranab</strong> &amp; <strong>Monira</strong> · <a href="https://github.com/udvranto-studio/pathFinder-game">udvranto-studio/pathFinder-game</a></sub>
+<sub>Built with care by <strong>Rakib Hasan Piyas</strong>, <strong>Pranab</strong> &amp; <strong>Monira</strong> · <a href="https://github.com/udvranto-studio/pathFinder-game">udvranto-studio/pathFinder-game</a></sub>
 
 </div>
