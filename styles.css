@@ -425,7 +425,7 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   z-index: 4;
   left: max(7vw, (100% - 1080px) / 2, env(safe-area-inset-left));
   right: max(7vw, (100% - 1080px) / 2, env(safe-area-inset-right));
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(36px + env(safe-area-inset-bottom));
   justify-content: space-between;
   flex-wrap: nowrap;
   pointer-events: none;
@@ -434,6 +434,26 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   flex: 0 1 230px;
   pointer-events: auto;
   filter: drop-shadow(0 5px 9px #03161eb3);
+}
+/* Reserve the 720px route and 24px on each side for the pulse. */
+@media (min-width: 1024px) {
+  .map-actions .cta-cluster {
+    left: max(20px, env(safe-area-inset-left));
+    right: max(20px, env(safe-area-inset-right));
+    justify-content: center;
+    gap: 768px;
+  }
+  .map-actions .cta-cluster > button { min-width: 0; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .map-actions .cta-cluster small,
+  .map-actions .cta-cluster [aria-hidden] { display: none; }
+  .map-actions .cta-cluster > button {
+    justify-content: center;
+    text-align: center;
+    padding-inline: 6px;
+    font-size: .9rem;
+  }
 }
 @keyframes map-button-pulse {
   0%, 100% { transform: scale(1); }
