@@ -418,7 +418,24 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .entrance .hero-menu { left: 0; right: 0; bottom: 0; justify-items: center; padding: 30px 16px 22px; background: linear-gradient(transparent, #061f2aed 65%); }
 .entrance .play-cta { min-height: 55px; padding-inline: 24px; font-size: clamp(1rem, 3vw, 1.2rem); }
 .map-actions { display: grid; gap: 12px; margin-bottom: 22px; }
-.map-actions .cta-cluster > button { flex: 0 1 230px; }
+.world-map { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.world-map button[data-level]:not(.play-cta) { scroll-margin-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.map-actions .cta-cluster {
+  position: fixed;
+  z-index: 4;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  pointer-events: none;
+}
+.map-actions .cta-cluster > button {
+  flex: 0 1 230px;
+  pointer-events: auto;
+  filter: drop-shadow(0 5px 9px #03161eb3);
+}
+.map-actions .cta-cluster > button:hover { filter: brightness(1.1) drop-shadow(0 5px 9px #03161eb3); }
 .map-progress > summary {
   min-height: 44px;
   padding: 10px 14px;
@@ -501,9 +518,15 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .contrast .coast-stop button { border-color: white; }
 @media (max-width: 690px) {
   .entrance .hero-menu { padding: 16px; }
-  .map-actions .cta-cluster { gap: 8px; }
+  .map-actions .cta-cluster {
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+  .map-actions .cta-cluster small { display: none; }
   .map-actions .cta-cluster > button {
-    flex: 1 1 0;
+    flex: 0 1 auto;
+    justify-content: center;
     min-width: 0;
     gap: 6px;
     padding-inline: 8px;
