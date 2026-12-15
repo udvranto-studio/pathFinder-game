@@ -342,6 +342,19 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .setting span { color: var(--muted); }
 .setting strong { color: var(--ink); }
+.settings-heading { margin: 24px 0 12px; font-size: 1.2rem; }
+.settings-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+}
+.settings-guide button {
+  min-height: 52px;
+  padding: 12px;
+  text-align: left;
+  font-size: .95rem;
+}
+.settings-guide button:hover { border-color: var(--mint); }
 .completion { padding: clamp(18px, 5vw, 38px); text-align: center; }
 .completion .actions { justify-content: center; }
 .completion .result-line { margin: 13px 0; }
