@@ -47,6 +47,22 @@ try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved) store = {...store,...saved};
 } catch {}
+const kits = {
+  turtle: {name:"Turtle", items:["Diamond","Hill","Portal"]},
+  penguin: {name:"Penguin", items:["Fish","Iceberg","Igloo"]}
+};
+if(store.character!=="penguin") store.character="turtle";
+const polarMode=()=>store.character==="penguin";
+
+function characterCard(id) {
+  const kit=kits[id], active=store.character===id;
+  return `<button type="button" class="kit" data-kit="${id}" aria-pressed="${active}">
+    <span class="kit-scene" aria-hidden="true"></span>
+    <span class="kit-title">${kit.name}<span class="choice">${active?"✓ Selected":"Select"}</span></span>
+    <span class="kit-items">${kit.items.map(item=>"<span>"+item+"</span>").join("")}</span>
+  </button>`;
+}
+
 store.bestTimes ??= {};
 store.draftRemaining ??= {};
 if(store.challengeVersion!==3) {
@@ -343,7 +359,7 @@ function dateKey(now=new Date()) {
 }
 function boardMarkup(board) {
   const kinds={S:"start",D:"target",C:"checkpoint","#":"block"};
-  const names={S:"Sea turtle",D:"Open sea portal",C:"Required checkpoint","#":"Blocked",".":"Sandy ground"};
+  const names=polarMode()?{S:"Penguin",D:"Igloo",C:"Fish checkpoint","#":"Iceberg",".":"Snow"}:{S:"Sea turtle",D:"Open sea portal",C:"Required checkpoint","#":"Blocked",".":"Sandy ground"};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
@@ -539,12 +555,21 @@ function show(next) {
   }
   if(next==="guide") {
     main.innerHTML=`<section class="inner"><h1 class="page-title">How to play</h1><div class="panel"><ol class="rules">
-      <li>Drag from the turtle toward the glowing portal. You can also tap adjacent tiles or use the arrow keys to move along the grid.</li>
-      <li>Follow the tile edges, avoid the raised rocks, and visit each tile at most once.</li>
-      <li>Pass through every diamond checkpoint before reaching the portal.</li>
+      <li>Drag from the ${polarMode()?"penguin toward the igloo":"turtle toward the glowing portal"}. You can also tap adjacent tiles or use the arrow keys to move along the grid.</li>
+      <li>Follow the tile edges, avoid the ${polarMode()?"icebergs":"raised rocks"}, and visit each tile at most once.</li>
+      <li>${polarMode()?"Collect every fish before entering the igloo.":"Pass through every diamond checkpoint before reaching the portal."}</li>
       <li>Use Undo to remove your last step, Undo all or Restart to clear the route, or Hint to see a possible next step.</li>
       <li>The countdown starts when a level opens. Finish before it runs out; your best completion time is saved for each level.</li>
     </ol><p class="copy">Earn three stars with a shortest valid route, two within two moves of it, or one for any other valid route. Checkpoints steadily increase as you progress.</p><button class="action" data-go="levels">Choose a level</button></div></section>`;
+  }
+  if(next==="customize") {
+    main.innerHTML=`<section class="chooser">
+      <h1 class="page-title">Customize</h1>
+      <p class="copy">Choose your character for all levels and the Daily Challenge. Your progress stays the same.</p>
+      <div class="kits" role="group" aria-label="Character">${Object.keys(kits).map(characterCard).join("")}</div>
+      <p role="status"></p>
+      <button class="action" data-go="levels">Back to Home</button>
+    </section>`;
   }
   if(next==="settings") {
     main.innerHTML=`<section class="inner"><h1 class="page-title">Settings</h1><div class="panel setting"><span><strong>Sound effects</strong><br>Play sounds for moves, checkpoints, controls, and completed puzzles.</span><button class="secondary" id="sound" role="switch" aria-label="Sound effects" aria-checked="${store.sound}">${store.sound?"On":"Off"}</button></div><div class="panel setting"><span><strong>High contrast</strong><br>Make tile boundaries and the route easier to see.</span><button class="secondary" id="contrast" role="switch" aria-label="High contrast" aria-checked="${store.contrast}">${store.contrast?"On":"Off"}</button></div><p id="settings-status" role="status"></p>
@@ -568,7 +593,7 @@ function show(next) {
         <div class="counter"><div class="stat-chip timer-chip"><span>TIME LEFT</span><strong id="timer" aria-live="off">01:00</strong></div><div class="stat-chip"><span>MOVES</span><strong id="moves">0</strong></div></div>
       </header>
       <div class="game-layout">
-        <div class="island-stage terrain-${terrain}">
+        <div class="island-stage terrain-${terrain}" data-kit="${store.character}">
           <div class="water-ripples" aria-hidden="true"></div>
           <div class="island-keel" aria-hidden="true"></div>
           ${boardMarkup(puzzle)}
@@ -577,7 +602,7 @@ function show(next) {
           <div class="game-meta"><span>Personal best<strong>${store.bestTimes[dailyDate||levelIndex]!==undefined?formatTime(store.bestTimes[dailyDate||levelIndex]):"—"}</strong></span><span>Shortest route<strong>${optimal} moves</strong></span></div>
           <p class="status" id="grid-help" role="status"></p>
           <div class="controls"><button id="undo" class="secondary"><span aria-hidden="true">↶</span>Undo</button><button id="undo-all" class="secondary"><span aria-hidden="true">⟲</span>Undo all</button><button id="hint" class="secondary"><span aria-hidden="true">✦</span>Hint</button><button id="restart" class="secondary"><span aria-hidden="true">↺</span>Restart</button></div>
-          <div class="legend"><span><b aria-hidden="true">🐢</b>Start</span><span><b class="destination" aria-hidden="true">◎</b>Portal</span><span><b aria-hidden="true">▰</b>Rock</span>${puzzle.checkpoints.length?'<span><b class="diamond" aria-hidden="true">◆</b>Checkpoint</span>':""}</div>
+          <div class="legend">${polarMode()?'<span>🐧 Start</span><span>🏠 Igloo</span><span>🧊 Iceberg</span><span>🐟 Fish</span>':`<span><b aria-hidden="true">🐢</b>Start</span><span><b class="destination" aria-hidden="true">◎</b>Portal</span><span><b aria-hidden="true">▰</b>Rock</span>${puzzle.checkpoints.length?'<span><b class="diamond" aria-hidden="true">◆</b>Checkpoint</span>':""}`}</div>
         </aside>
       </div>
     </section>`;
@@ -635,7 +660,7 @@ function refresh() {
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
-  updateStatus(left?instruction+" "+left+(left===1?" checkpoint left.":" checkpoints left."):instruction);
+  updateStatus(left?instruction+" "+left+(polarMode()?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction);
 }
 function reject(text,cell) {
   const board=main.querySelector(".board");
@@ -650,8 +675,8 @@ function move(i) {
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
   if(route.includes(i)) return reject("You already visited that tile. Use Undo to go back.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the portal.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject("Visit the remaining checkpoints before the portal.",i);
+  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(polarMode()?"Collect every fish before entering the igloo.":"Visit the remaining checkpoints before the portal.",i);
+  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(polarMode()?"Collect every fish before entering the igloo.":"Visit the remaining checkpoints before the portal.",i);
   route.push(i); hint=-1;
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
@@ -700,6 +725,18 @@ document.addEventListener("click",event=>{
   const btn=event.target.closest("button");
   if(!btn) return;
   prepareAudio();
+  if(btn.matches(".kit[data-kit]")) {
+    store.character=btn.dataset.kit;
+    const saved=save();
+    playEffect("select");
+    for(const card of main.querySelectorAll(".kit")) {
+      const active=card===btn;
+      card.setAttribute("aria-pressed",String(active));
+      card.querySelector(".choice").textContent=active?"✓ Selected":"Select";
+    }
+    main.querySelector('[role="status"]').textContent=kits[store.character].name+" selected."+(saved?"":" This choice only applies to this session.");
+    return;
+  }
   const go=btn.dataset.go;
   if(go==="daily") {playEffect("play"); const day=dateKey(); start(dailyLevel(day),day); return;}
   if(go) {playEffect(btn.id==="enter-game"?"play":"select"); show(go); return;}
