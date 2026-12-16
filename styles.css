@@ -663,3 +663,41 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   .kit-items span::before { height:36px; }
   .nav button { padding:0 3px; font-size:clamp(.72rem,3.35vw,.87rem); }
 }
+
+/* Artwork is inherited by preview cards, boards and legends. */
+.kit:is([data-kit="camel"],[data-kit="rabbit"],[data-kit="panda"]) .kit-scene {
+  background:radial-gradient(ellipse at 50% 90%,var(--glow),var(--shade));
+}
+.island-stage:is([data-kit="camel"],[data-kit="rabbit"],[data-kit="panda"]) {
+  --sand-light:var(--terrain);
+  --sand-dark:var(--glow);
+  --tile-edge:var(--shade);
+  background:radial-gradient(ellipse at center,var(--shade),#0c2c3d);
+}
+:is([data-kit="camel"],[data-kit="rabbit"],[data-kit="panda"]) .target .mark {
+  animation:none;
+  filter:drop-shadow(0 2px 2px #001b3480);
+}
+.legend-piece { display:inline-block; width:22px; height:22px; vertical-align:middle; background:center/contain no-repeat; }
+.piece-0 { background-image:var(--piece-hero); }
+.piece-1 { background-image:var(--piece-prize); }
+.piece-2 { background-image:var(--piece-wall); }
+.piece-3 { background-image:var(--piece-goal); }
+.reward { color:var(--gold); margin-top:14px; }
+.kit { align-content:start; }
+.kit:disabled { opacity:1; border-color:var(--line); }
+.kit:disabled .kit-scene { filter:saturate(.52) brightness(.75); }
+.kit:disabled .choice { color:var(--gold); }
+.kit-progress { grid-column:1/-1; display:grid; gap:6px; font-size:.86rem; font-weight:600; color:var(--muted); }
+.kit-progress progress { width:100%; height:8px; accent-color:var(--gold); }
+@media(min-width:900px) {
+  .chooser { max-width:1050px; }
+  .kits { grid-template-columns: repeat(6,1fr); }
+  .kit { grid-column:span 2; }
+  .kit:nth-child(4) { grid-column:2/span 2; }
+  .kit-scene { height:154px; }
+}
+@media(max-width:380px) {
+  .kit-title { font-size:.94rem; gap:3px; }
+  .choice { padding-inline:5px; font-size:.7rem; }
+}
