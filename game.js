@@ -374,7 +374,8 @@ function boardMarkup(board) {
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
-    const role=' role="gridcell" tabindex="'+(i===board.start?0:-1)+'" aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
+    const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
+    const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
     return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+turtle+'</div>';
   });
@@ -389,7 +390,7 @@ function paint(boardNode,board,steps,nextHint=-1) {
   cells.forEach((el,i)=>{
     el.classList.toggle("path",visited.has(i));
     el.classList.toggle("hinted",i===nextHint);
-    if(el.hasAttribute("data-i")) {
+    if(board.tiles[i]!=="#") {
       el.setAttribute("aria-selected",visited.has(i));
       el.tabIndex=i===steps.at(-1)?0:-1;
     }
@@ -675,10 +676,24 @@ function refresh() {
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction);
 }
+function flashObstacle(cell) {
+  cell.querySelector(".blocked-cross")?.remove();
+  const cross=document.createElement("span");
+  cross.className="blocked-cross";
+  cross.setAttribute("aria-hidden","true");
+  cell.append(cross);
+  setTimeout(()=>cross.remove(),700);
+}
 function reject(text,cell) {
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
-  board.querySelector('[data-i="'+cell+'"]')?.setAttribute("aria-invalid","true");
+  const tile=board.querySelector('[data-i="'+cell+'"]');
+  if(tile?.classList.contains("block")) {
+    flashObstacle(tile);
+    board.querySelector('.cell[tabindex="0"]').focus({preventScroll:true});
+  } else {
+    tile?.setAttribute("aria-invalid","true");
+  }
   updateStatus(text,true);
   playEffect("invalid");
 }
@@ -822,12 +837,22 @@ document.addEventListener("click",event=>{
     updateStatus(path?"Try the outlined tile in row "+(Math.floor(hint/puzzle.n)+1)+", column "+(hint%puzzle.n+1)+".":"This route is stuck. Undo a move or restart.",!path);
   }
 });
+main.addEventListener("pointerover",event=>{
+  if(screen!=="game" || drag || event.pointerType!=="mouse") return;
+  const block=event.target.closest(".cell.block");
+  if(block && !block.contains(event.relatedTarget)) flashObstacle(block);
+});
 main.addEventListener("pointerdown",event=>{
   const cell=event.target.closest("[data-i]");
   if(screen!=="game" || !cell || event.button!==0 || drag) return;
   prepareAudio();
   const board=cell.closest(".board");
   const i=Number(cell.dataset.i);
+  if(puzzle.tiles[i]==="#") {
+    event.preventDefault();
+    reject("That tile is blocked. Try another direction.",i);
+    return;
+  }
   const last=route.at(-1);
   if(i!==last && !neighbors(last,puzzle.n).includes(i)) {
     reject("Start from the end of the route or tap an adjacent tile.",i);
@@ -873,6 +898,7 @@ document.addEventListener("keydown",event=>{
     undoStep();
   } else {
     const next=last+delta;
+    if(event.repeat && puzzle.tiles[next]==="#") return;
     if(next===route.at(-2)) {
       reversingKey=key;
       undoStep();

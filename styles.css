@@ -287,6 +287,31 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   background: #48a38491;
 }
 .block { cursor: default; }
+.blocked-cross {
+  position: absolute;
+  z-index: 4;
+  width: 70%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 0 1px white) drop-shadow(0 2px 2px #37041199);
+  animation: blocked-flash .68s ease-out both;
+}
+.blocked-cross::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f51632;
+  clip-path: polygon(0 15%,15% 0,50% 35%,85% 0,100% 15%,65% 50%,100% 85%,85% 100%,50% 65%,15% 100%,0 85%,35% 50%);
+}
+@keyframes blocked-flash {
+  0% { transform: scale(.55); opacity: .45; }
+  22% { transform: scale(1.12); opacity: 1; }
+  38%, 65% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blocked-cross { animation: none; }
+}
 /* Orthographic renders share the tile's center and never intercept a move. */
 .block .mark, .checkpoint .mark, .target .mark {
   aspect-ratio: 1;
