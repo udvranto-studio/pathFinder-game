@@ -42,7 +42,7 @@ const chapterSize = 10;
 const storageKey = "pathfinder-web-v1";
 const main = document.querySelector("#main");
 const mast = document.querySelector(".mast");
-let store = {stars:{},daily:{},sound:true,drafts:{},contrast:false,bestTimes:{},draftRemaining:{}};
+let store = {stars:{},daily:{},sound:true,contrast:false,bestTimes:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved) store = {...store,...saved};
@@ -73,12 +73,11 @@ function characterCard(id) {
 }
 
 store.bestTimes ??= {};
-store.draftRemaining ??= {};
-if(store.challengeVersion!==3) {
-  store.drafts={};
-  store.draftRemaining={};
-  store.challengeVersion=3;
-  try {localStorage.setItem(storageKey,JSON.stringify(store));} catch {}
+// Keep earned progress and preferences, but discard unfinished attempts from older saves.
+if("drafts" in store || "draftRemaining" in store) {
+  delete store.drafts;
+  delete store.draftRemaining;
+  save();
 }
 let screen = "home", puzzle, levelIndex, dailyDate, route, hint, optimal, result, drag;
 let remainingMs=0,levelTimeLimitMs=60000,timerStartedAt=0,timerInterval=null;
@@ -314,10 +313,9 @@ function renderTimer() {
     output.closest(".stat-chip")?.classList.toggle("urgent",left<=15000);
   }
 }
-function pauseTimer(saveDraft=false) {
+function pauseTimer() {
   if(timerInterval) {clearInterval(timerInterval);timerInterval=null;}
   if(timerStartedAt) {remainingMs=remainingTime();timerStartedAt=0;}
-  if(saveDraft&&route?.length>1) {store.draftRemaining[draftKey()]=remainingMs;save();}
 }
 function beginTimer() {
   if(timerInterval) {clearInterval(timerInterval);timerInterval=null;}
@@ -329,11 +327,8 @@ function beginTimer() {
 }
 function expireLevel() {
   if(screen!=="game") return;
-  pauseTimer(false);
+  pauseTimer();
   remainingMs=0;
-  delete store.drafts[draftKey()];
-  delete store.draftRemaining[draftKey()];
-  save();
   playEffect("invalid");
   show("timeout");
 }
@@ -341,13 +336,6 @@ function unlocked(i) {return i===0 || !!store.stars[i-1];}
 function campaignIndex() {
   const next=levels.findIndex((_,i)=>!store.stars[i]);
   return next<0?levels.length-1:next;
-}
-function draftKey() {return dailyDate ? "daily:"+dailyDate : "level:"+levelIndex;}
-function rememberRoute() {
-  const key=draftKey();
-  if(route.length>1) store.drafts[key]=route;
-  else delete store.drafts[key];
-  save();
 }
 function campaignStats() {
   const ratings=levels.map((_,i)=>store.stars[i]).filter(n=>Number.isInteger(n)&&n>=1&&n<=3);
@@ -447,12 +435,11 @@ function menuActions() {
   const nextIndex=campaignIndex();
   const nextLevelTitle=levels[nextIndex][0];
   const isFinished=progress.total===levels.length;
-  const isContinuing=!isFinished && (progress.total>0 || !!store.drafts["level:0"]);
+  const isContinuing=!isFinished && progress.total>0;
   const playHeading=isFinished?"Replay Finale":isContinuing?"Continue":"Play Now";
   const playSub=isFinished?"All 30 levels unlocked":"Level "+String(nextIndex+1).padStart(2,"0")+" · "+nextLevelTitle;
   const day=dateKey(), solvedToday=!!store.daily[day], dayStreak=streak();
   const bestRecord=fastestBestTime();
-  const activeDraftCount=Object.keys(store.drafts).length;
   const pct=Math.round((progress.total/levels.length)*100);
   return `<div class="map-actions">
     <div class="cta-cluster">
@@ -489,9 +476,9 @@ function menuActions() {
         <button type="button" class="hud-card" data-level="${nextIndex}">
           <span class="hud-ico aqua" aria-hidden="true">⏱</span>
           <span class="hud-meta">
-            <span>Speedrun &amp; Resume</span>
+            <span>Speedrun &amp; Records</span>
             <strong>Best Time: ${bestRecord}</strong>
-            <small>${activeDraftCount?activeDraftCount+" saved route draft ready":"Next: "+nextLevelTitle}</small>
+            <small>Next: ${nextLevelTitle}</small>
           </span>
         </button>
       </section>
@@ -528,7 +515,7 @@ function coastalMap(nextIndex) {
         ${stops.map(({level,i,x,y})=>{
           const stars=store.stars[i]||0, open=unlocked(i);
           const next=i===nextIndex && open && !stars;
-          const state=stars?stars+" of 3 stars":open?store.drafts["level:"+i]?"Resume":next?"Next":"Play":"Locked";
+          const state=stars?stars+" of 3 stars":open?(next?"Next":"Play"):"Locked";
           return `<div class="coast-stop" style="--x:${x}%;--y:${y}%">
             <button type="button" class="${stars?"cleared":next?"next-stop":""}" data-level="${i}" ${open?"":"disabled"}
               aria-label="Level ${i+1}, ${level[0]}, ${state}">
@@ -541,7 +528,7 @@ function coastalMap(nextIndex) {
   }).join("");
 }
 function show(next) {
-  if(screen==="game"&&next!=="game") pauseTimer(next!=="complete"&&next!=="timeout");
+  if(screen==="game"&&next!=="game") pauseTimer();
   screen=next; drag=null;
   if(!onMenu()) stopMenuAmbient();
   mast.hidden=next==="home";
@@ -660,9 +647,8 @@ function start(i,day=null) {
   levelIndex=i; dailyDate=day;
   puzzle=boardData(campaignRows(day?dailyRows(day):levels[i][1],i));
   levelTimeLimitMs=levelTimeLimit(i);
-  const saved=store.drafts[draftKey()];
-  route=saved?[...saved]:[puzzle.start];
-  remainingMs=saved?Number(store.draftRemaining[draftKey()]??levelTimeLimitMs):levelTimeLimitMs;
+  route=[puzzle.start];
+  remainingMs=levelTimeLimitMs;
   timerStartedAt=0; hint=-1;
   optimal=solution(puzzle,[puzzle.start]).length-1;
   show("game");
@@ -711,7 +697,6 @@ function undoStep() {
   if(route.length<=1) return;
   route.pop();
   hint=-1;
-  rememberRoute();
   refresh();
   playEffect("undo");
 }
@@ -727,27 +712,24 @@ function move(i) {
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
     if(remainingTime()<=0) return expireLevel();
-    pauseTimer(false);
+    pauseTimer();
     refresh();
     screen="finishing"; drag=null;
     setTimeout(()=>{if(screen==="finishing") complete();},320);
     return;
   }
   playEffect(puzzle.tiles[i]==="C"?"checkpoint":"step");
-  rememberRoute();
   refresh();
 }
 function complete() {
   if(remainingTime()<=0) {expireLevel();return;}
-  pauseTimer(false);
+  pauseTimer();
   const time=Math.max(0,levelTimeLimitMs-remainingMs);
   const moves=route.length-1;
   const stars=moves===optimal?3:moves<=optimal+2?2:1;
   const records=dailyDate?store.daily:store.stars, key=dailyDate||levelIndex;
   const firstClear=!dailyDate && !records[key];
   records[key]=Math.max(records[key]||0,stars);
-  delete store.drafts[draftKey()];
-  delete store.draftRemaining[draftKey()];
   const previousBest=store.bestTimes[key];
   const newBest=previousBest===undefined||time<previousBest;
   if(newBest) store.bestTimes[key]=time;
@@ -827,18 +809,17 @@ document.addEventListener("click",event=>{
     btn.setAttribute("aria-checked",store.contrast);
     if(!save()) document.querySelector("#settings-status").textContent="This preference applies for the current session.";
   }
-  if(btn.id==="replay") start(levelIndex,dailyDate);
   if(btn.id==="replay"||btn.id==="retry") start(levelIndex,dailyDate);
   if(btn.id==="undo" && route.length>1) {
     undoStep();
     if(btn.disabled) document.querySelector('.cell[tabindex="0"]').focus();
   }
   if(btn.id==="undo-all" && route.length>1) {
-    route=[puzzle.start]; hint=-1; rememberRoute(); refresh(); playEffect("restart");
+    route=[puzzle.start]; hint=-1; refresh(); playEffect("restart");
     document.querySelector('.cell[tabindex="0"]').focus();
   }
   if(btn.id==="restart") {
-    route=[puzzle.start]; hint=-1; rememberRoute(); refresh(); playEffect("restart"); document.querySelector('.cell[tabindex="0"]').focus();
+    route=[puzzle.start]; hint=-1; refresh(); playEffect("restart"); document.querySelector('.cell[tabindex="0"]').focus();
   }
   if(btn.id==="hint") {
     const path=solution(puzzle,route);
@@ -938,9 +919,9 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden) stopMenuAmbient();
   else if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
 });
-window.addEventListener("pagehide",()=>{pauseTimer(true); stopMenuAmbient();});
-window.addEventListener("pageshow",()=>{
-  if(screen==="game"&&!timerStartedAt) beginTimer();
+window.addEventListener("pagehide",()=>{pauseTimer(); stopMenuAmbient();});
+window.addEventListener("pageshow",event=>{
+  if(event.persisted && screen==="game") start(levelIndex,dailyDate);
   if(onMenu()&&store.sound&&audio?.state==="running") startMenuAmbient();
 });
 window.addEventListener("resize",()=>{
