@@ -260,8 +260,8 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .cell:not(.block):hover { background-color: #fff8b5; background-blend-mode: normal, normal, normal, soft-light; }
 .cell.path { background: linear-gradient(135deg, #9fcfb3, #628f7b); }
 .cell.target {
-  background: radial-gradient(ellipse at 35% 45%, #518c9e, #253f55 73%);
-  box-shadow: inset 0 0 0 2px #99e9ed9c, 0 0 9px #67f0ff7d;
+  background: radial-gradient(ellipse at 44% 73%, #126798, #0a2650 76%);
+  box-shadow: inset 0 0 0 clamp(2px,.38cqw,4px) #ffcf54, inset 0 0 10px #e49413, 0 1px 3px #704204;
 }
 .cell.hinted, .cell[aria-invalid="true"], .cell:focus-visible {
   outline: 0;
@@ -329,7 +329,9 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 }
 .checkpoint.path .mark { opacity: .38; filter: saturate(.4); }
 .target .mark {
-  width: 97%;
+  bottom: 3%;
+  left: 5%;
+  width: 66%;
   background-image: var(--piece-goal);
   filter: drop-shadow(0 0 3px #36e7ff99);
 }
@@ -766,3 +768,95 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   .kit-title { font-size:.94rem; gap:3px; }
   .choice { padding-inline:5px; font-size:.7rem; }
 }
+
+/* The gate and the flag share the tile with each character's destination. */
+.finish-art, .finish-art span {
+  position: absolute;
+  pointer-events: none;
+}
+.finish-art { inset: 0; border-radius: inherit; overflow: hidden; }
+.finish-gate {
+  inset: 14% 23% 9% 11%;
+  border-radius: 50%;
+  border: clamp(1px,.29cqw,3px) solid #98f9ff;
+  background: radial-gradient(ellipse, #031542 10%, #09569d 56%, #14d4fc);
+  box-shadow: 0 0 5px #28dcff, inset 0 0 5px #19dcff;
+  opacity: .78;
+}
+.finish-gate::before, .finish-gate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #95ffff;
+  border-radius: inherit;
+  transform: scale(.72);
+}
+.finish-gate::after { transform: scale(.46); }
+.finish-sparks {
+  inset: 4%;
+  background:
+    radial-gradient(circle at 8% 57%, white 1%, #28eaff 1.8%, transparent 3%),
+    radial-gradient(circle at 23% 17%, white 1%, #28eaff 1.7%, transparent 3%),
+    radial-gradient(circle at 78% 68%, white 1.3%, #28eaff 2%, transparent 3.4%),
+    radial-gradient(circle at 89% 54%, white 1%, #28eaff 1.6%, transparent 3%);
+  filter: drop-shadow(0 0 2px #1cedff);
+}
+.finish-pole {
+  left: 52%;
+  top: 12%;
+  width: 5%;
+  height: 70%;
+  border-radius: 99px;
+  background: linear-gradient(90deg,#ba6610,#fff49a 42%,#eea21c 78%,#935314);
+  box-shadow: 1px 1px 2px #021331;
+}
+.finish-pole::before {
+  content: "";
+  position: absolute;
+  width: 225%;
+  aspect-ratio: 1;
+  top: -7%;
+  left: -62%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 25%,white,#ffdd44 32%,#c67404 75%);
+}
+.finish-flag {
+  top: 4%;
+  left: 90%;
+  width: 750%;
+  height: 49%;
+  background:
+    linear-gradient(90deg,#0002,transparent 30%,#05234344 70%,transparent),
+    conic-gradient(#fff 25%,#101827 0 50%,#fff 0 75%,#101827 0) 0 0 / 50% 50%;
+  transform-origin: left center;
+  clip-path: polygon(0 10%,25% 3%,50% 10%,75% 16%,100% 10%,100% 92%,75% 98%,50% 92%,25% 85%,0 92%);
+}
+.cell.target.finish-ready .finish-gate {
+  opacity: 1;
+  border-color: white;
+  box-shadow: 0 0 4px white, 0 0 10px #00eaff, inset 0 0 9px #00ffff;
+}
+.finish-ready .finish-art { box-shadow: inset 0 0 0 2px #fff6ad, inset 0 0 12px #00edff; }
+@media (prefers-reduced-motion: no-preference) {
+  .finish-flag { animation: flag-wave 1.65s ease-in-out infinite alternate; }
+  .finish-gate::before, .finish-gate::after { animation: portal-wave 2.6s ease-out infinite; }
+  .finish-gate::after { animation-delay: -1.3s; }
+  .finish-sparks { animation: portal-sparks 1.9s ease-in-out infinite alternate; }
+  .finish-ready .finish-gate { animation: portal-glow 1.5s ease-in-out infinite alternate; }
+}
+@keyframes flag-wave {
+  to {
+    transform: skewY(-7deg) scaleX(.94);
+    clip-path: polygon(0 10%,25% 16%,50% 10%,75% 3%,100% 10%,100% 92%,75% 85%,50% 92%,25% 98%,0 92%);
+  }
+}
+@keyframes portal-wave {
+  0% { transform: scale(.25); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes portal-sparks {
+  from { transform: translateY(5%); opacity: .55; }
+  to { transform: translateY(-5%); opacity: 1; }
+}
+@keyframes portal-glow { to { filter: brightness(1.35); transform: scale(1.05); } }
