@@ -310,6 +310,7 @@ function renderTimer() {
   const left=remainingTime(),output=document.querySelector("#timer");
   if(output) {
     output.textContent=formatTime(left);
+    document.querySelector("#time-bar").value=left;
     output.closest(".stat-chip")?.classList.toggle("urgent",left<=15000);
   }
 }
@@ -596,25 +597,52 @@ function show(next) {
   }
   if(next==="game") {
     const terrain=dailyDate?"reef":["sand","reef","deep"][Math.floor(levelIndex/chapterSize)];
-    main.innerHTML=`<section class="game">
+    const bestTime=store.bestTimes[dailyDate||levelIndex];
+    const stars=(dailyDate?store.daily[dailyDate]:store.stars[levelIndex])||0;
+    const badge=dailyDate?dailyDate:"Level "+(levelIndex+1)+" · "+chapters[Math.floor(levelIndex/chapterSize)].name;
+    main.innerHTML=`<section class="game game-layout">
       <header class="game-head">
         <button class="back" data-go="levels" aria-label="Back to levels">‹</button>
-        <div><p class="eyebrow">${dailyDate?"Daily puzzle · "+dailyDate:chapters[Math.floor(levelIndex/chapterSize)].name+" · Level "+(levelIndex+1)}</p><h1>${dailyDate?"Daily challenge":levels[levelIndex][0]}</h1></div>
-        <div class="counter"><div class="stat-chip timer-chip"><span>TIME LEFT</span><strong id="timer" aria-live="off">01:00</strong></div><div class="stat-chip"><span>MOVES</span><strong id="moves">0</strong></div></div>
+        <h1>${dailyDate?"Daily Challenge":levels[levelIndex][0]}</h1>
+        <span class="level-badge">${badge}</span>
       </header>
-      <div class="game-layout">
-        <div class="island-stage terrain-${terrain}" data-kit="${store.character}">
-          <div class="water-ripples" aria-hidden="true"></div>
-          <div class="island-keel" aria-hidden="true"></div>
-          ${boardMarkup(puzzle)}
-        </div>
-        <aside class="game-tools" aria-label="Puzzle controls">
-          <div class="game-meta"><span>Personal best<strong>${store.bestTimes[dailyDate||levelIndex]!==undefined?formatTime(store.bestTimes[dailyDate||levelIndex]):"—"}</strong></span><span>Shortest route<strong>${optimal} moves</strong></span></div>
-          <p class="status" id="grid-help" role="status"></p>
-          <div class="controls"><button id="undo" class="secondary"><span aria-hidden="true">↶</span>Undo</button><button id="undo-all" class="secondary"><span aria-hidden="true">⟲</span>Undo all</button><button id="hint" class="secondary"><span aria-hidden="true">✦</span>Hint</button><button id="restart" class="secondary"><span aria-hidden="true">↺</span>Restart</button></div>
-          <div class="legend" data-kit="${store.character}">${[currentKit().name,...currentKit().items].map((label,i)=>`<span><b aria-hidden="true" class="legend-piece piece-${i}"></b>${label}</span>`).join("")}</div>
-        </aside>
+      <p class="game-notice" id="grid-help" role="status"></p>
+      <div class="island-stage terrain-${terrain}" data-kit="${store.character}">
+        <div class="water-ripples" aria-hidden="true"></div>
+        <div class="island-keel" aria-hidden="true"></div>
+        ${boardMarkup(puzzle)}
       </div>
+      <aside class="game-tools" aria-label="Puzzle controls" data-kit="${store.character}">
+        <div class="counter">
+          <div class="stat-chip timer-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l5 3"/></svg>
+            <span>Time Left<strong id="timer" aria-live="off">${formatTime(levelTimeLimitMs)}</strong></span>
+            <progress id="time-bar" aria-label="Time remaining" max="${levelTimeLimitMs}" value="${levelTimeLimitMs}"></progress>
+          </div>
+          <div class="stat-chip">
+            <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <g transform="rotate(-14 9 18)"><rect x="4" y="11" width="10" height="17" rx="5"/><circle cx="5" cy="9" r="1.5"/><circle cx="9" cy="7" r="1.8"/><circle cx="13.5" cy="7" r="2.1"/></g>
+              <g transform="rotate(14 23 13)"><rect x="18" y="7" width="10" height="17" rx="5"/><circle cx="18" cy="3.5" r="2.1"/><circle cx="22.5" cy="3.5" r="1.8"/><circle cx="26.5" cy="5" r="1.5"/></g>
+            </svg>
+            <span>Moves<strong id="moves">0</strong></span>
+          </div>
+        </div>
+        <div class="checkpoint-count"><b class="legend-piece piece-1" aria-hidden="true"></b>
+          <span>Checkpoints: <span id="collected">0</span>/${puzzle.checkpoints.length}</span>
+        </div>
+        <div class="game-meta">
+          <span>Personal Best<strong class="rating" aria-label="${stars} of 3 stars">${starText(stars)}</strong></span>
+          <span>Best Time<strong>${bestTime===undefined?"—":formatTime(bestTime)}</strong></span>
+          <span>Shortest Move<strong>${optimal}</strong></span>
+        </div>
+        <div class="controls">
+          <button id="undo" class="secondary"><span aria-hidden="true">↶</span>Undo</button>
+          <button id="undo-all" class="secondary"><span aria-hidden="true">⟲</span>Undo all</button>
+          <button id="hint" class="secondary"><span aria-hidden="true">✦</span>Hint</button>
+          <button id="restart" class="secondary"><span aria-hidden="true">↺</span>Restart</button>
+        </div>
+        <div class="legend">${[currentKit().name,...currentKit().items].map((label,i)=>`<span><b aria-hidden="true" class="legend-piece piece-${i}"></b>${label}</span>`).join("")}</div>
+      </aside>
     </section>`;
     refresh();
     beginTimer();
@@ -654,10 +682,11 @@ function start(i,day=null) {
   show("game");
   playEffect("start");
 }
-function updateStatus(text,error=false) {
+function updateStatus(text,error=false,announceOnly=false) {
   const el=document.querySelector("#grid-help");
   el.textContent=text;
   el.classList.toggle("error",error);
+  el.classList.toggle("sr-only",announceOnly);
 }
 function refresh() {
   const board=main.querySelector(".board");
@@ -669,8 +698,9 @@ function refresh() {
   document.querySelector("#undo-all").disabled=route.length===1;
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
+  document.querySelector("#collected").textContent=puzzle.checkpoints.length-left;
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
-  updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction);
+  updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
 }
 function flashObstacle(cell) {
   cell.querySelector(".blocked-cross")?.remove();
