@@ -367,17 +367,24 @@ function starText(count) {return "★".repeat(count)+"☆".repeat(3-count);}
 function dateKey(now=new Date()) {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
 }
+function finishMarker() {
+  return `<span class="finish-art" aria-hidden="true">
+    <span class="finish-gate"></span>
+    <span class="finish-sparks"></span>
+    <span class="finish-pole"><span class="finish-flag"></span></span>
+  </span>`;
+}
 function boardMarkup(board) {
   const kinds={S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={S:name,D:goal,C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
@@ -387,6 +394,9 @@ function paint(boardNode,board,steps,nextHint=-1) {
   const turtle=boardNode.querySelector(".avatar"),current=cells[steps.at(-1)];
   if(turtle&&current&&turtle.parentElement!==current) current.append(turtle);
   const visited=new Set(steps);
+  const ready=board.checkpoints.every(i=>visited.has(i));
+  cells[board.end].classList.toggle("finish-ready",ready);
+  cells[board.end].setAttribute("aria-disabled",String(!ready));
   cells.forEach((el,i)=>{
     el.classList.toggle("path",visited.has(i));
     el.classList.toggle("hinted",i===nextHint);
