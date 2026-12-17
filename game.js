@@ -566,7 +566,8 @@ function show(next) {
   }
   if(next==="guide") {
     main.innerHTML=`<section class="inner"><h1 class="page-title">How to play</h1><div class="panel"><ol class="rules">
-      <li>Guide ${currentKit().name} to the ${currentKit().items[2].toLowerCase()}. Drag, tap adjacent tiles or use the arrow keys.</li>
+      <li>Guide ${currentKit().name} to the ${currentKit().items[2].toLowerCase()}. Drag, tap adjacent tiles or move with the arrow keys or WASD.</li>
+      <li>Move toward the previous tile to retrace one step, or press Backspace to undo even around a corner.</li>
       <li>Move along tile edges and visit each tile at most once. Avoid tiles marked with ${currentKit().items[1].toLowerCase()} obstacles.</li>
       <li>Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the destination.</li>
       <li>Use Undo to remove your last step, Undo all or Restart to clear the route, or Hint to see a possible next step.</li>
@@ -681,12 +682,20 @@ function reject(text,cell) {
   updateStatus(text,true);
   playEffect("invalid");
 }
+function undoStep() {
+  if(route.length<=1) return;
+  route.pop();
+  hint=-1;
+  rememberRoute();
+  refresh();
+  playEffect("undo");
+}
 function move(i) {
   const last=route.at(-1);
   if(i===last) return;
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
-  if(route.includes(i)) return reject("You already visited that tile. Use Undo to go back.",i);
+  if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
   if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
   if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
   route.push(i); hint=-1;
@@ -796,7 +805,7 @@ document.addEventListener("click",event=>{
   if(btn.id==="replay") start(levelIndex,dailyDate);
   if(btn.id==="replay"||btn.id==="retry") start(levelIndex,dailyDate);
   if(btn.id==="undo" && route.length>1) {
-    route.pop(); hint=-1; rememberRoute(); refresh(); playEffect("undo");
+    undoStep();
     if(btn.disabled) document.querySelector('.cell[tabindex="0"]').focus();
   }
   if(btn.id==="undo-all" && route.length>1) {
@@ -845,13 +854,36 @@ main.addEventListener("pointermove",event=>{
 for(const type of ["pointerup","pointercancel","lostpointercapture"]) {
   main.addEventListener(type,event=>{if(drag?.id===event.pointerId) drag=null;});
 }
-main.addEventListener("keydown",event=>{
-  if(screen!=="game" || !event.target.matches(".cell") || !["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)) return;
-  event.preventDefault(); prepareAudio();
-  const last=route.at(-1), n=puzzle.n;
-  const delta={ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[event.key];
-  if(neighbors(last,n).includes(last+delta)) move(last+delta);
-  else reject("That direction is outside the grid.",last+delta);
+// A pressed direction that starts retracing must not draw a new path at a bend.
+let reversingKey=null;
+document.addEventListener("keydown",event=>{
+  if(screen!=="game" || drag || event.defaultPrevented || event.isComposing ||
+     event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target=event.target;
+  if(target!==document.body && !main.contains(target)) return;
+  if(target.isContentEditable || target.closest("input, textarea, select, dialog")) return;
+
+  const key=event.key.toLowerCase(), n=puzzle.n, last=route.at(-1);
+  const delta={arrowup:-n,w:-n,arrowdown:n,s:n,arrowleft:-1,a:-1,arrowright:1,d:1}[key];
+  if(key!=="backspace" && typeof delta!=="number") return;
+  event.preventDefault();
+  prepareAudio();
+  if(!event.repeat) reversingKey=null;
+  if(key==="backspace") {
+    undoStep();
+  } else {
+    const next=last+delta;
+    if(next===route.at(-2)) {
+      reversingKey=key;
+      undoStep();
+    } else if(event.repeat && reversingKey===key) {
+      return;
+    } else if(neighbors(last,n).includes(next)) {
+      move(next);
+    } else {
+      reject("That direction is outside the grid.",last);
+    }
+  }
   if(screen==="game") main.querySelector('.cell[tabindex="0"]').focus();
 });
 let lastHoveredBtn=null;

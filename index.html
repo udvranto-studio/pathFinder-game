@@ -50,7 +50,7 @@
                 <nav aria-label="Player guide"></nav>
                 <section hidden id="info-play" data-title="How to Play">
                     <h3>Choose your character</h3>
-                    <p>Choose a character in Customize, then choose a level or the Daily Challenge. The countdown starts when the board opens. Drag from your character, tap a neighboring tile, or focus the grid and use the arrow keys.</p>
+                    <p>Choose a character in Customize, then choose a level or the Daily Challenge. The countdown starts when the board opens. Drag from your character, tap a neighboring tile, or use the arrow keys or WASD. Move toward the previous tile to step back, or press Backspace to undo a move.</p>
                     <h3>Reach the destination</h3>
                     <p>Move up, down, left or right. Check your character’s three icons in Customize. Collect every item shown on the left, avoid obstacles shown in the middle and reach the destination shown on the right. Avoid tiles you’ve already crossed.</p>
                     <h3>Earn three stars</h3>
@@ -142,6 +142,6 @@
             guideDialog.addEventListener("click", openGuide);
             guideDialog.querySelector("[data-close]").addEventListener("click", () => guideDialog.close());
         </script>
-        <script src="./game.js?v=milestones" defer></script>
+        <script src="./game.js?v=keyboard-backtracking" defer></script>
     </body>
 </html>
