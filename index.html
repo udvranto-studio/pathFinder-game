@@ -60,7 +60,7 @@
                     <details><summary>How do I unlock characters?</summary><p>Turtle and Penguin are available from the start. Complete 10 different campaign levels for Camel, 20 for Rabbit and 30 for Panda. Replays and Daily Challenges don’t count. Your saved campaign progress counts automatically.</p></details>
                     <details open><summary>Why can’t I finish?</summary><p>Look for any items you missed. Use Undo to return to a junction and take another route.</p></details>
                     <details><summary>What if Hint says I’m stuck?</summary><p>Your route has cut off a checkpoint or the destination. Undo a few moves and try Hint again. Restart clears your route while the clock keeps running.</p></details>
-                    <details><summary>How do I resume a puzzle?</summary><p>Return to the map after your first move. Reopen the same level in this browser to continue with the time you had left.</p></details>
+                    <details><summary>What happens if I leave a puzzle?</summary><p>Reopening a level or the Daily Challenge starts a new attempt with zero moves, all items and the full time limit. Your stars, best times and unlocked characters stay saved.</p></details>
                     <details><summary>How do daily streaks work?</summary><p>Complete the Daily Challenge on consecutive days. The puzzle changes with the date on your device.</p></details>
                 </section>
                 <section hidden id="info-news" data-title="What’s New">
@@ -89,7 +89,7 @@
                 </section>
                 <section hidden id="info-privacy" data-title="Privacy Policy">
                     <h3>Stored in your browser</h3>
-                    <p>PathFinder saves stars, best times, daily results, unfinished routes, remaining time, character choice, sound and contrast preferences in local storage. These saves stay in this browser. Clearing site data removes them.</p>
+                    <p>PathFinder saves stars, best times, daily results, character choice, sound and contrast preferences in local storage. These saves stay in this browser. Clearing site data removes them.</p>
                     <h3>Hosting and feedback</h3>
                     <p>GitHub Pages hosts the game. GitHub processes requests to the site and information you submit through GitHub Issues. Issue posts are public.</p>
                     <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a> · <a href="https://github.com/udvranto-studio/pathFinder-game/issues/new" target="_blank" rel="noopener noreferrer">Ask a general privacy question</a></p>
@@ -142,6 +142,6 @@
             guideDialog.addEventListener("click", openGuide);
             guideDialog.querySelector("[data-close]").addEventListener("click", () => guideDialog.close());
         </script>
-        <script src="./game.js?v=finish-gate" defer></script>
+        <script src="./game.js?v=fresh-attempt" defer></script>
     </body>
 </html>
