@@ -837,11 +837,6 @@ document.addEventListener("click",event=>{
     updateStatus(path?"Try the outlined tile in row "+(Math.floor(hint/puzzle.n)+1)+", column "+(hint%puzzle.n+1)+".":"This route is stuck. Undo a move or restart.",!path);
   }
 });
-main.addEventListener("pointerover",event=>{
-  if(screen!=="game" || drag || event.pointerType!=="mouse") return;
-  const block=event.target.closest(".cell.block");
-  if(block && !block.contains(event.relatedTarget)) flashObstacle(block);
-});
 main.addEventListener("pointerdown",event=>{
   const cell=event.target.closest("[data-i]");
   if(screen!=="game" || !cell || event.button!==0 || drag) return;
@@ -850,6 +845,8 @@ main.addEventListener("pointerdown",event=>{
   const i=Number(cell.dataset.i);
   if(puzzle.tiles[i]==="#") {
     event.preventDefault();
+    // Mouse feedback comes from an active route drag, never a hover or click.
+    if(event.pointerType==="mouse") return;
     reject("That tile is blocked. Try another direction.",i);
     return;
   }
