@@ -307,12 +307,12 @@ function formatTime(milliseconds) {
 }
 function remainingTime() {return Math.max(0,remainingMs-(timerStartedAt?Date.now()-timerStartedAt:0));}
 function renderTimer() {
-  const left=remainingTime(),output=document.querySelector("#timer");
-  if(output) {
-    output.textContent=formatTime(left);
-    document.querySelector("#time-bar").value=left;
-    output.closest(".stat-chip")?.classList.toggle("urgent",left<=15000);
-  }
+  const bar=document.querySelector("#time-bar");
+  if(!bar) return;
+  const left=remainingTime();
+  bar.value=left;
+  bar.setAttribute("aria-valuetext",formatTime(left));
+  bar.closest(".timer-chip").classList.toggle("urgent",left<=15000);
 }
 function pauseTimer() {
   if(timerInterval) {clearInterval(timerInterval);timerInterval=null;}
@@ -613,22 +613,23 @@ function show(next) {
         ${boardMarkup(puzzle)}
       </div>
       <aside class="game-tools" aria-label="Puzzle controls" data-kit="${store.character}">
+        <div class="stat-chip timer-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l5 3"/></svg>
+          <progress id="time-bar" aria-label="Time remaining" max="${levelTimeLimitMs}" value="${levelTimeLimitMs}"></progress>
+        </div>
         <div class="counter">
-          <div class="stat-chip timer-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l5 3"/></svg>
-            <span>Time Left<strong id="timer" aria-live="off">${formatTime(levelTimeLimitMs)}</strong></span>
-            <progress id="time-bar" aria-label="Time remaining" max="${levelTimeLimitMs}" value="${levelTimeLimitMs}"></progress>
-          </div>
           <div class="stat-chip">
             <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
               <g transform="rotate(-14 9 18)"><rect x="4" y="11" width="10" height="17" rx="5"/><circle cx="5" cy="9" r="1.5"/><circle cx="9" cy="7" r="1.8"/><circle cx="13.5" cy="7" r="2.1"/></g>
               <g transform="rotate(14 23 13)"><rect x="18" y="7" width="10" height="17" rx="5"/><circle cx="18" cy="3.5" r="2.1"/><circle cx="22.5" cy="3.5" r="1.8"/><circle cx="26.5" cy="5" r="1.5"/></g>
             </svg>
-            <span>Moves<strong id="moves">0</strong></span>
+            <span class="sr-only">Moves</span><strong id="moves">0</strong>
           </div>
-        </div>
-        <div class="checkpoint-count"><b class="legend-piece piece-1" aria-hidden="true"></b>
-          <span>Checkpoints: <span id="collected">0</span>/${puzzle.checkpoints.length}</span>
+          <div class="stat-chip checkpoint-count">
+            <b class="legend-piece piece-1" aria-hidden="true"></b>
+            <span class="sr-only">Checkpoints collected</span>
+            <strong><span id="collected">0</span>/${puzzle.checkpoints.length}</strong>
+          </div>
         </div>
         <div class="game-meta">
           <span>Personal Best<strong class="rating" aria-label="${stars} of 3 stars">${starText(stars)}</strong></span>
