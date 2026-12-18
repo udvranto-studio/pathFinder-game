@@ -703,7 +703,10 @@ function refresh() {
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
 }
-function flashObstacle(cell) {
+function lockedFinish(i) {
+  return i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell));
+}
+function flashBlockedCell(cell) {
   cell.querySelector(".blocked-cross")?.remove();
   const cross=document.createElement("span");
   cross.className="blocked-cross";
@@ -715,8 +718,8 @@ function reject(text,cell) {
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
   const tile=board.querySelector('[data-i="'+cell+'"]');
-  if(tile?.classList.contains("block")) {
-    flashObstacle(tile);
+  if(tile && (tile.classList.contains("block") || lockedFinish(cell))) {
+    flashBlockedCell(tile);
     board.querySelector('.cell[tabindex="0"]').focus({preventScroll:true});
   } else {
     tile?.setAttribute("aria-invalid","true");
@@ -737,8 +740,7 @@ function move(i) {
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
   if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
+  if(lockedFinish(i)) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
   route.push(i); hint=-1;
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
@@ -877,6 +879,7 @@ main.addEventListener("pointerdown",event=>{
     reject("Start from the end of the route or tap an adjacent tile.",i);
     return;
   }
+  if(lockedFinish(i)) event.preventDefault();
   if(i!==last) move(i);
   if(screen!=="game" || route.at(-1)!==i) return;
   board.setPointerCapture(event.pointerId);
@@ -917,7 +920,7 @@ document.addEventListener("keydown",event=>{
     undoStep();
   } else {
     const next=last+delta;
-    if(event.repeat && puzzle.tiles[next]==="#") return;
+    if(event.repeat && (puzzle.tiles[next]==="#" || lockedFinish(next))) return;
     if(next===route.at(-2)) {
       reversingKey=key;
       undoStep();
