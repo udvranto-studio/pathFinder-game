@@ -605,8 +605,10 @@ function show(next) {
     main.innerHTML=`<section class="game game-layout">
       <header class="game-head">
         <button class="back" data-go="levels" aria-label="Back to levels">‹</button>
-        <h1>${dailyDate?"Daily Challenge":levels[levelIndex][0]}</h1>
-        <span class="level-badge">${badge}</span>
+        <div class="level-heading">
+          <h1>${dailyDate?"Daily Challenge":levels[levelIndex][0]}</h1>
+          <span class="level-badge">${badge}</span>
+        </div>
       </header>
       <p class="sr-only" id="grid-help" role="status"></p>
       <div class="notice-slot"><p class="game-notice" aria-hidden="true" hidden></p></div>
