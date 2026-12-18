@@ -474,6 +474,14 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .settings-guide button:hover { border-color: var(--mint); }
 .completion { padding: clamp(18px, 5vw, 38px); text-align: center; }
 .completion .actions { justify-content: center; }
+.completion-actions { flex-wrap: nowrap; gap: clamp(6px, 2vw, 10px); }
+.completion-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 9rem;
+  padding-inline: 3px;
+  font-size: clamp(.75rem, 3.35vw, 1rem);
+}
 .completion .result-line { margin: 13px 0; }
 .big-stars { font-size: 2.2rem; letter-spacing: .08em; }
 .best-result { margin-bottom: 18px; color: var(--mint); }
