@@ -133,11 +133,20 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   gap:16px;
 }
 .game-head { grid-area:heading; display:flex; align-items:center; gap:13px; }
+.level-heading {
+  display:flex;
+  flex:1;
+  min-width:0;
+  gap:inherit;
+  align-items:baseline;
+  align-items:last baseline;
+}
 .game-head h1 { flex:1; min-width:0; font-size:clamp(1.55rem,3.2vw,2.5rem); letter-spacing:-.04em; }
 .eyebrow { margin-bottom:4px; color:var(--mint); font-size:.73rem; font-weight:800; }
 .back { width:46px; flex:none; padding:0; font-size:1.7rem; }
 .level-badge {
   flex:none;
+  line-height:1.12;
   font-size:clamp(.79rem,1.25vw,.98rem);
   font-weight:650;
   color:var(--mint);
