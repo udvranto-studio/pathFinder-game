@@ -146,8 +146,25 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   border-radius:12px;
   background:#092f39;
 }
-.game-notice { grid-area:notice; align-self:center; color:var(--mint); font-size:.9rem; }
-.game-notice.error { color:#ffb8a8; }
+.notice-slot { grid-area:notice; display:grid; align-items:center; min-height:4rem; }
+.game-notice {
+  padding:10px 14px;
+  border:1px solid #4e9e98;
+  border-left:4px solid currentColor;
+  border-radius:13px;
+  background:linear-gradient(120deg,#10444a,#0b2b37);
+  color:var(--mint);
+  font-size:.9rem;
+  font-weight:650;
+  line-height:1.4;
+  box-shadow:0 4px 12px #00182140;
+}
+.game-notice.error {
+  color:#ffd2c6;
+  border-color:#975451;
+  border-left-color:#ff907b;
+  background:linear-gradient(120deg,#512c34,#282736);
+}
 .game-tools {
   grid-area:tools;
   display:flex;
@@ -899,13 +916,11 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 @media (max-width:760px) {
   .game-layout {
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"heading" "time" "stats" "stage" "notice" "records" "buttons" "pieces";
+    grid-template-areas:"heading" "notice" "time" "stats" "stage" "records" "buttons" "pieces";
     gap:10px;
   }
-  .game-layout:has(.game-notice.sr-only) {
-    grid-template-areas:"heading" "time" "stats" "stage" "records" "buttons" "pieces";
-  }
-  .game-notice.sr-only { grid-area:auto; }
+  .notice-slot { min-height:3.4rem; }
+  .game-notice { padding:7px 10px; font-size:.84rem; }
   .game-tools { display:contents; }
   .game-head h1 { font-size:clamp(1.15rem,4.9vw,1.8rem); }
   .level-badge { padding:5px 8px; font-size:clamp(.72rem,2.9vw,.9rem); }

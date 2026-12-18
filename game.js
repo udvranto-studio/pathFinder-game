@@ -529,6 +529,8 @@ function coastalMap(nextIndex) {
   }).join("");
 }
 function show(next) {
+  clearTimeout(noticeTimer);
+  pendingNotice=null;
   if(screen==="game"&&next!=="game") pauseTimer();
   screen=next; drag=null;
   if(!onMenu()) stopMenuAmbient();
@@ -606,7 +608,8 @@ function show(next) {
         <h1>${dailyDate?"Daily Challenge":levels[levelIndex][0]}</h1>
         <span class="level-badge">${badge}</span>
       </header>
-      <p class="game-notice" id="grid-help" role="status"></p>
+      <p class="sr-only" id="grid-help" role="status"></p>
+      <div class="notice-slot"><p class="game-notice" aria-hidden="true" hidden></p></div>
       <div class="island-stage terrain-${terrain}" data-kit="${store.character}">
         <div class="water-ripples" aria-hidden="true"></div>
         <div class="island-keel" aria-hidden="true"></div>
@@ -683,11 +686,40 @@ function start(i,day=null) {
   show("game");
   playEffect("start");
 }
+let noticeTimer, pendingNotice;
+function animateNotice(el,leaving) {
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return el.animate([
+    {opacity:0,transform:"translateY("+(leaving?"-6px":"6px")+")"},
+    {opacity:1,transform:"translateY(0)"}
+  ],{duration:reduced?0:180,direction:leaving?"reverse":"normal",easing:"ease-out"});
+}
+function hideNotice(el) {
+  el.classList.add("leaving");
+  animateNotice(el,true).onfinish=()=>{
+    if(!el.isConnected) return;
+    el.hidden=true;
+    el.classList.remove("leaving");
+    if(pendingNotice) showNotice(el);
+  };
+}
+function showNotice(el) {
+  el.textContent=pendingNotice.text;
+  el.classList.toggle("error",pendingNotice.error);
+  pendingNotice=null;
+  el.hidden=false;
+  animateNotice(el,false);
+  noticeTimer=setTimeout(()=>hideNotice(el),4000);
+}
 function updateStatus(text,error=false,announceOnly=false) {
-  const el=document.querySelector("#grid-help");
-  el.textContent=text;
-  el.classList.toggle("error",error);
-  el.classList.toggle("sr-only",announceOnly);
+  document.querySelector("#grid-help").textContent=text;
+  if(announceOnly) return;
+  const el=document.querySelector(".game-notice");
+  clearTimeout(noticeTimer);
+  // While the old message exits, keep only the latest replacement.
+  pendingNotice={text,error};
+  if(el.hidden) showNotice(el);
+  else if(!el.classList.contains("leaving")) hideNotice(el);
 }
 function refresh() {
   const board=main.querySelector(".board");
@@ -703,7 +735,10 @@ function refresh() {
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
 }
-function flashObstacle(cell) {
+function lockedFinish(i) {
+  return i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell));
+}
+function flashBlockedCell(cell) {
   cell.querySelector(".blocked-cross")?.remove();
   const cross=document.createElement("span");
   cross.className="blocked-cross";
@@ -715,8 +750,8 @@ function reject(text,cell) {
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
   const tile=board.querySelector('[data-i="'+cell+'"]');
-  if(tile?.classList.contains("block")) {
-    flashObstacle(tile);
+  if(tile && (tile.classList.contains("block") || lockedFinish(cell))) {
+    flashBlockedCell(tile);
     board.querySelector('.cell[tabindex="0"]').focus({preventScroll:true});
   } else {
     tile?.setAttribute("aria-invalid","true");
@@ -737,8 +772,7 @@ function move(i) {
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
   if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
-  if(i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell))) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
+  if(lockedFinish(i)) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
   route.push(i); hint=-1;
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
@@ -877,6 +911,7 @@ main.addEventListener("pointerdown",event=>{
     reject("Start from the end of the route or tap an adjacent tile.",i);
     return;
   }
+  if(lockedFinish(i)) event.preventDefault();
   if(i!==last) move(i);
   if(screen!=="game" || route.at(-1)!==i) return;
   board.setPointerCapture(event.pointerId);
@@ -917,7 +952,7 @@ document.addEventListener("keydown",event=>{
     undoStep();
   } else {
     const next=last+delta;
-    if(event.repeat && puzzle.tiles[next]==="#") return;
+    if(event.repeat && (puzzle.tiles[next]==="#" || lockedFinish(next))) return;
     if(next===route.at(-2)) {
       reversingKey=key;
       undoStep();
