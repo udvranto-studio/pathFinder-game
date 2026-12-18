@@ -138,13 +138,9 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .back { width:46px; flex:none; padding:0; font-size:1.7rem; }
 .level-badge {
   flex:none;
-  padding:6px 13px;
-  font-size:clamp(.83rem,1.4vw,1.1rem);
-  font-weight:800;
+  font-size:clamp(.79rem,1.25vw,.98rem);
+  font-weight:650;
   color:var(--mint);
-  border:2px solid var(--mint);
-  border-radius:12px;
-  background:#092f39;
 }
 .notice-slot { grid-area:notice; display:grid; align-items:center; min-height:4rem; }
 .game-notice {
@@ -474,6 +470,14 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
 .settings-guide button:hover { border-color: var(--mint); }
 .completion { padding: clamp(18px, 5vw, 38px); text-align: center; }
 .completion .actions { justify-content: center; }
+.completion-actions { flex-wrap: nowrap; gap: clamp(6px, 2vw, 10px); }
+.completion-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 9rem;
+  padding-inline: 3px;
+  font-size: clamp(.75rem, 3.35vw, 1rem);
+}
 .completion .result-line { margin: 13px 0; }
 .big-stars { font-size: 2.2rem; letter-spacing: .08em; }
 .best-result { margin-bottom: 18px; color: var(--mint); }
@@ -923,7 +927,7 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   .game-notice { padding:7px 10px; font-size:.84rem; }
   .game-tools { display:contents; }
   .game-head h1 { font-size:clamp(1.15rem,4.9vw,1.8rem); }
-  .level-badge { padding:5px 8px; font-size:clamp(.72rem,2.9vw,.9rem); }
+  .level-badge { font-size:clamp(.7rem,2.7vw,.84rem); }
   .counter { grid-area:stats; }
   .timer-chip { grid-area:time; }
   .stat-chip { padding:6px 12px; gap:10px; }
