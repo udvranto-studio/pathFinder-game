@@ -157,41 +157,29 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   font-variant-numeric:tabular-nums;
 }
 .counter, .controls, .legend { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-.stat-chip, .checkpoint-count, .game-meta, .legend span, .controls .secondary {
+.stat-chip, .game-meta, .legend span, .controls .secondary {
   background:linear-gradient(145deg,#11404b,#0a2936);
   border:1px solid #43838a;
   border-radius:15px;
 }
 .stat-chip {
-  position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:clamp(10px,1.5vw,21px);
-  padding:12px 10px 19px;
-  font-weight:750;
+  gap:14px;
+  padding:12px 16px;
   line-height:1.15;
-  font-size:clamp(.85rem,1.3vw,1rem);
 }
-.stat-chip svg { width:clamp(26px,2.9vw,36px); color:var(--mint); }
-.stat-chip strong { display:block; margin-top:2px; font-size:clamp(1.52rem,2.5vw,1.95rem); }
-.timer-chip progress {
-  position:absolute;
-  width:86%;
-  bottom:8px;
-  height:7px;
-  overflow:hidden;
+.stat-chip svg, .checkpoint-count .legend-piece {
+  width:clamp(30px,3vw,38px);
+  height:auto;
+  aspect-ratio:1;
+  color:var(--mint);
+  flex:none;
 }
-.timer-chip.urgent { --mint:#ff967d; border-color:var(--mint); color:#ffbaa9; }
-.checkpoint-count {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:8px 16px;
-  font-weight:800;
-  font-size:clamp(1rem,1.6vw,1.25rem);
-}
-.checkpoint-count .legend-piece { width:36px; height:36px; }
+.stat-chip strong { font-size:clamp(1.42rem,2.3vw,1.8rem); }
+.timer-chip progress { flex:1; min-width:0; height:12px; overflow:hidden; }
+.timer-chip.urgent { --mint:#ff967d; border-color:var(--mint); }
 .game-meta { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; padding:13px 0; }
 .game-meta span { font-size:clamp(.73rem,1.05vw,.87rem); font-weight:700; text-align:center; }
 .game-meta span + span { border-left:1px solid #43838a; }
@@ -906,28 +894,28 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   .game-tools { gap:9px; }
   .legend span { padding:8px 1px; }
   .game-meta { padding:10px 0; }
-  .checkpoint-count { padding-block:6px; }
+  .stat-chip { padding-block:9px; }
 }
 @media (max-width:760px) {
   .game-layout {
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"heading" "stats" "stage" "count" "notice" "records" "buttons" "pieces";
+    grid-template-areas:"heading" "time" "stats" "stage" "notice" "records" "buttons" "pieces";
     gap:10px;
   }
   .game-layout:has(.game-notice.sr-only) {
-    grid-template-areas:"heading" "stats" "stage" "count" "records" "buttons" "pieces";
+    grid-template-areas:"heading" "time" "stats" "stage" "records" "buttons" "pieces";
   }
   .game-notice.sr-only { grid-area:auto; }
   .game-tools { display:contents; }
   .game-head h1 { font-size:clamp(1.15rem,4.9vw,1.8rem); }
   .level-badge { padding:5px 8px; font-size:clamp(.72rem,2.9vw,.9rem); }
   .counter { grid-area:stats; }
-  .stat-chip { padding:6px 5px 13px; gap:9px; }
-  .stat-chip span { display:grid; justify-items:center; font-size:.74rem; }
+  .timer-chip { grid-area:time; }
+  .stat-chip { padding:6px 12px; gap:10px; }
+  .stat-chip svg, .checkpoint-count .legend-piece { width:26px; }
   .stat-chip strong { font-size:1.22rem; }
-  .timer-chip progress { bottom:5px; height:4px; }
+  .timer-chip progress { height:8px; }
   .island-stage { aspect-ratio:1; }
-  .checkpoint-count { grid-area:count; justify-content:center; padding:4px 8px; }
   .game-meta { grid-area:records; padding:9px 0; }
   .game-meta span { font-size:clamp(.68rem,3vw,.85rem); }
   .controls { grid-area:buttons; gap:8px; }
