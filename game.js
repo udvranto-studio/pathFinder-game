@@ -529,6 +529,8 @@ function coastalMap(nextIndex) {
   }).join("");
 }
 function show(next) {
+  clearTimeout(noticeTimer);
+  pendingNotice=null;
   if(screen==="game"&&next!=="game") pauseTimer();
   screen=next; drag=null;
   if(!onMenu()) stopMenuAmbient();
@@ -606,7 +608,8 @@ function show(next) {
         <h1>${dailyDate?"Daily Challenge":levels[levelIndex][0]}</h1>
         <span class="level-badge">${badge}</span>
       </header>
-      <p class="game-notice" id="grid-help" role="status"></p>
+      <p class="sr-only" id="grid-help" role="status"></p>
+      <div class="notice-slot"><p class="game-notice" aria-hidden="true" hidden></p></div>
       <div class="island-stage terrain-${terrain}" data-kit="${store.character}">
         <div class="water-ripples" aria-hidden="true"></div>
         <div class="island-keel" aria-hidden="true"></div>
@@ -683,11 +686,40 @@ function start(i,day=null) {
   show("game");
   playEffect("start");
 }
+let noticeTimer, pendingNotice;
+function animateNotice(el,leaving) {
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return el.animate([
+    {opacity:0,transform:"translateY("+(leaving?"-6px":"6px")+")"},
+    {opacity:1,transform:"translateY(0)"}
+  ],{duration:reduced?0:180,direction:leaving?"reverse":"normal",easing:"ease-out"});
+}
+function hideNotice(el) {
+  el.classList.add("leaving");
+  animateNotice(el,true).onfinish=()=>{
+    if(!el.isConnected) return;
+    el.hidden=true;
+    el.classList.remove("leaving");
+    if(pendingNotice) showNotice(el);
+  };
+}
+function showNotice(el) {
+  el.textContent=pendingNotice.text;
+  el.classList.toggle("error",pendingNotice.error);
+  pendingNotice=null;
+  el.hidden=false;
+  animateNotice(el,false);
+  noticeTimer=setTimeout(()=>hideNotice(el),4000);
+}
 function updateStatus(text,error=false,announceOnly=false) {
-  const el=document.querySelector("#grid-help");
-  el.textContent=text;
-  el.classList.toggle("error",error);
-  el.classList.toggle("sr-only",announceOnly);
+  document.querySelector("#grid-help").textContent=text;
+  if(announceOnly) return;
+  const el=document.querySelector(".game-notice");
+  clearTimeout(noticeTimer);
+  // While the old message exits, keep only the latest replacement.
+  pendingNotice={text,error};
+  if(el.hidden) showNotice(el);
+  else if(!el.classList.contains("leaving")) hideNotice(el);
 }
 function refresh() {
   const board=main.querySelector(".board");
