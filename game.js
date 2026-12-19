@@ -860,7 +860,7 @@ function flyCheckpoint(i,collecting,delay=0) {
   if(!a.width || !b.width) return;
   const dx=b.left+b.width/2-a.left-a.width/2;
   const dy=b.top+b.height/2-a.top-a.height/2;
-  const lift=Math.min(135,Math.max(58,Math.hypot(dx,dy)*.23));
+  const lift=Math.min(28,Math.max(12,a.height*.32));
   const sprite=document.createElement("span");
   sprite.className="checkpoint-flight";
   sprite.setAttribute("aria-hidden","true");
@@ -872,15 +872,16 @@ function flyCheckpoint(i,collecting,delay=0) {
   main.append(sprite);
   cell.classList.add("in-flight");
 
-  // A short lift at either end lets the same arc play in reverse on undo.
-  const frames=Array.from({length:31},(_,k)=>{
-    const t=k/30, travel=t*t*(3-2*t), arc=Math.sin(Math.PI*t);
-    const x=dx*travel, y=dy*travel-lift*arc;
-    const scale=1+(b.width/a.width-1)*travel+.18*arc;
-    return {transform:`translate(${x}px,${y}px) rotate(${arc*18}deg) scale(${scale})`};
-  });
+  // Lift at full size, then fly straight to the counter. Undo reverses both phases.
+  const liftMs=420, travelMs=240, duration=liftMs+travelMs;
+  const frames=[
+    {transform:"translate(0px,0px) scale(1)",opacity:1,easing:"ease-in-out"},
+    {transform:`translate(0px,${-lift}px) scale(1)`,opacity:1,
+      offset:liftMs/duration,easing:"cubic-bezier(.35,0,.85,.65)"},
+    {transform:`translate(${dx}px,${dy}px) scale(.2)`,opacity:0}
+  ];
   const animation=sprite.animate(frames,{
-    duration:660,delay,direction:collecting?"normal":"reverse",fill:"both"
+    duration,delay,direction:collecting?"normal":"reverse",fill:"both"
   });
   checkpointFlights.set(i,{animation,sprite,cell});
   animation.onfinish=()=>{
