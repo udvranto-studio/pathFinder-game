@@ -815,25 +815,17 @@ function undoStep() {
 function celebratePickup() {
   const cell=main.querySelector('.checkpoint[tabindex="0"]');
   if(!cell || reducedMotion?.matches) return;
-  spawnSparks(cell,12);
+  cell.animate([
+    {filter:"brightness(1)"},
+    {filter:"brightness(1.35) drop-shadow(0 0 6px #ffe594)",offset:.3},
+    {filter:"brightness(1)"}
+  ],{duration:380,easing:"ease-out"});
   const count=main.querySelector(".checkpoint-count");
   count.animate([
     {transform:"scale(1)"},
     {transform:"scale(1.06)",boxShadow:"0 0 16px #ffd87daa",borderColor:"#ffd87d",offset:.35},
     {transform:"scale(1)"}
   ],{duration:480,easing:"ease-out"});
-  cell.querySelector(".pickup")?.remove();
-  const pickup=document.createElement("span");
-  pickup.className="pickup";
-  pickup.setAttribute("aria-hidden","true");
-  pickup.textContent="+1";
-  cell.append(pickup);
-  pickup.animate([
-    {opacity:0,transform:"translateY(15%) scale(.6)"},
-    {opacity:1,transform:"translateY(-30%) scale(1.12)",offset:.22},
-    {opacity:1,transform:"translateY(-70%)",offset:.7},
-    {opacity:0,transform:"translateY(-110%)"}
-  ],{duration:850,easing:"ease-out"}).onfinish=()=>pickup.remove();
 }
 function move(i) {
   const last=route.at(-1);
