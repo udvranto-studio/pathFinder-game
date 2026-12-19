@@ -352,6 +352,47 @@ function streak() {
   }
   return count;
 }
+function launchFireworks(panel) {
+  if(reducedMotion?.matches) return;
+  const layer=document.createElement("div");
+  layer.className="fireworks";
+  layer.setAttribute("aria-hidden","true");
+  panel.prepend(layer);
+  const radius=Math.min(96,panel.clientWidth*.16);
+  const bursts=[
+    [16,32,200,"#65ffcf"],[84,24,470,"#ffcf60"],
+    [12,52,850,"#ff8da8"],[87,49,1120,"#7be8ff"],
+    [23,15,1440,"#ffe083"],[76,15,1510,"#8bffcf"]
+  ];
+  for(const [x,y,delay,color] of bursts) {
+    for(let i=0;i<18;i++) {
+      const angle=i*Math.PI/9;
+      const reach=radius*(i%2 ? .62 : 1);
+      const ray=document.createElement("i");
+      ray.style.left=x+"%";
+      ray.style.top=y+"%";
+      ray.style.color=i%5===0?"#fff":color;
+      layer.append(ray);
+      // Spread quickly, slow down, then fall as the glow fades.
+      const frame=(distance,drop,scale,opacity)=>({
+        transform:`translate(${Math.cos(angle)*reach*distance}px,${Math.sin(angle)*reach*distance+radius*drop}px) rotate(${angle}rad) scale(${scale})`,
+        opacity
+      });
+      ray.animate([
+        frame(0,0,.25,0),
+        {...frame(.32,0,1,1),offset:.12},
+        {...frame(.83,.07,.75,.98),offset:.45},
+        frame(1,.41,.12,0)
+      ],{duration:950,delay,fill:"both"});
+    }
+  }
+  setTimeout(()=>layer.remove(),2600);
+}
+function rewardStars(count) {
+  return [...starText(count)].map((star,i)=>
+    `<span aria-hidden="true" class="${i<count?"earned":"empty"}" style="--order:${i}">${star}</span>`
+  ).join("");
+}
 function starText(count) {return "★".repeat(count)+"☆".repeat(3-count);}
 function dateKey(now=new Date()) {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
@@ -662,7 +703,7 @@ function show(next) {
     const canAdvance=!dailyDate && levelIndex+1<levels.length;
     const text=dailyDate?"Daily puzzle complete":levelIndex===levels.length-1?"All levels complete":"Level complete";
     main.innerHTML=`<section class="game panel completion"><p class="eyebrow">${dailyDate?dailyDate:"Level "+(levelIndex+1)}</p><h1 class="page-title">${text}</h1>
-      <div class="rating big-stars" aria-label="${result.stars} of 3 stars">${starText(result.stars)}</div>
+      <div class="rating big-stars" role="img" aria-label="${result.stars} of 3 stars">${rewardStars(result.stars)}</div>
       <p class="result-line">${result.moves} moves · Time used ${formatTime(result.time)} · Shortest route ${optimal} moves</p>
       <p class="best-result ${result.newBest?"new-best":""}">${result.newBest?"✦ New personal best":"Personal best · "+formatTime(result.bestTime)}</p>
       ${result.unlockedKit?`<button class="secondary reward" data-go="customize">✦ ${result.unlockedKit.name} unlocked · Customize →</button>`:""}
@@ -672,6 +713,7 @@ function show(next) {
         <button class="secondary" id="replay">Play Again</button>
         ${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next Level</button>`:""}
       </div></section>`;
+    launchFireworks(main.querySelector(".completion"));
   }
   if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
   const heading=main.querySelector("h1");
@@ -770,6 +812,29 @@ function undoStep() {
   refresh();
   playEffect("undo");
 }
+function celebratePickup() {
+  const cell=main.querySelector('.checkpoint[tabindex="0"]');
+  if(!cell || reducedMotion?.matches) return;
+  spawnSparks(cell,12);
+  const count=main.querySelector(".checkpoint-count");
+  count.animate([
+    {transform:"scale(1)"},
+    {transform:"scale(1.06)",boxShadow:"0 0 16px #ffd87daa",borderColor:"#ffd87d",offset:.35},
+    {transform:"scale(1)"}
+  ],{duration:480,easing:"ease-out"});
+  cell.querySelector(".pickup")?.remove();
+  const pickup=document.createElement("span");
+  pickup.className="pickup";
+  pickup.setAttribute("aria-hidden","true");
+  pickup.textContent="+1";
+  cell.append(pickup);
+  pickup.animate([
+    {opacity:0,transform:"translateY(15%) scale(.6)"},
+    {opacity:1,transform:"translateY(-30%) scale(1.12)",offset:.22},
+    {opacity:1,transform:"translateY(-70%)",offset:.7},
+    {opacity:0,transform:"translateY(-110%)"}
+  ],{duration:850,easing:"ease-out"}).onfinish=()=>pickup.remove();
+}
 function move(i) {
   const last=route.at(-1);
   if(i===last) return;
@@ -787,8 +852,10 @@ function move(i) {
     setTimeout(()=>{if(screen==="finishing") complete();},320);
     return;
   }
-  playEffect(puzzle.tiles[i]==="C"?"checkpoint":"step");
+  const collected=puzzle.tiles[i]==="C";
+  playEffect(collected?"checkpoint":"step");
   refresh();
+  if(collected) celebratePickup();
 }
 function complete() {
   if(remainingTime()<=0) {expireLevel();return;}
