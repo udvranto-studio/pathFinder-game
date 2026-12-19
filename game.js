@@ -352,6 +352,11 @@ function streak() {
   }
   return count;
 }
+function rewardStars(count) {
+  return [...starText(count)].map((star,i)=>
+    `<span aria-hidden="true" class="${i<count?"earned":"empty"}" style="--order:${i}">${star}</span>`
+  ).join("");
+}
 function starText(count) {return "★".repeat(count)+"☆".repeat(3-count);}
 function dateKey(now=new Date()) {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
@@ -662,7 +667,7 @@ function show(next) {
     const canAdvance=!dailyDate && levelIndex+1<levels.length;
     const text=dailyDate?"Daily puzzle complete":levelIndex===levels.length-1?"All levels complete":"Level complete";
     main.innerHTML=`<section class="game panel completion"><p class="eyebrow">${dailyDate?dailyDate:"Level "+(levelIndex+1)}</p><h1 class="page-title">${text}</h1>
-      <div class="rating big-stars" aria-label="${result.stars} of 3 stars">${starText(result.stars)}</div>
+      <div class="rating big-stars" role="img" aria-label="${result.stars} of 3 stars">${rewardStars(result.stars)}</div>
       <p class="result-line">${result.moves} moves · Time used ${formatTime(result.time)} · Shortest route ${optimal} moves</p>
       <p class="best-result ${result.newBest?"new-best":""}">${result.newBest?"✦ New personal best":"Personal best · "+formatTime(result.bestTime)}</p>
       ${result.unlockedKit?`<button class="secondary reward" data-go="customize">✦ ${result.unlockedKit.name} unlocked · Customize →</button>`:""}
