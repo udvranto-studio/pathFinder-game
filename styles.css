@@ -488,22 +488,6 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   font-size: clamp(.75rem, 3.35vw, 1rem);
 }
 .completion .result-line { margin: 13px 0; }
-.pickup {
-  position:absolute;
-  z-index:6;
-  top:15%;
-  right:3%;
-  padding:2px 6px;
-  border-radius:20px;
-  background:#073830;
-  color:#ffdf81;
-  border:1px solid currentColor;
-  font-size:clamp(.8rem,3.7cqw,1.15rem);
-  font-weight:900;
-  line-height:1.1;
-  box-shadow:0 2px 8px #001c2a66;
-  pointer-events:none;
-}
 .big-stars { display:flex; justify-content:center; gap:.16em; font-size:2.2rem; }
 .big-stars .empty { opacity:.48; }
 @media (prefers-reduced-motion: no-preference) {
@@ -535,7 +519,7 @@ progress::-moz-progress-bar { border-radius: 99px; background: var(--mint); }
   box-shadow:0 0 6px currentColor;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fireworks, .pickup { display:none; }
+  .fireworks { display:none; }
 }
 .best-result { margin-bottom: 18px; color: var(--mint); }
 
