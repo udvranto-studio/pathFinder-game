@@ -570,6 +570,7 @@ function coastalMap(nextIndex) {
   }).join("");
 }
 function show(next) {
+  clearCheckpointFlights();
   clearTimeout(noticeTimer);
   pendingNotice=null;
   if(screen==="game"&&next!=="game") pauseTimer();
@@ -769,6 +770,14 @@ function updateStatus(text,error=false,announceOnly=false) {
 }
 function refresh() {
   const board=main.querySelector(".board");
+  let delay=0;
+  for(const i of puzzle.checkpoints) {
+    const collected=route.includes(i);
+    if(board.querySelector('[data-i="'+i+'"]').classList.contains("path")!==collected) {
+      flyCheckpoint(i,collected,delay);
+      delay+=65;
+    }
+  }
   paint(board,puzzle,route,hint);
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
   document.querySelector("#moves").textContent=route.length-1;
@@ -777,7 +786,7 @@ function refresh() {
   document.querySelector("#undo-all").disabled=route.length===1;
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
-  document.querySelector("#collected").textContent=puzzle.checkpoints.length-left;
+  renderCollected();
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
 }
@@ -812,20 +821,76 @@ function undoStep() {
   refresh();
   playEffect("undo");
 }
-function celebratePickup() {
-  const cell=main.querySelector('.checkpoint[tabindex="0"]');
-  if(!cell || reducedMotion?.matches) return;
-  cell.animate([
-    {filter:"brightness(1)"},
-    {filter:"brightness(1.35) drop-shadow(0 0 6px #ffe594)",offset:.3},
-    {filter:"brightness(1)"}
-  ],{duration:380,easing:"ease-out"});
+const checkpointFlights=new Map();
+function pulseCheckpointCount() {
   const count=main.querySelector(".checkpoint-count");
   count.animate([
     {transform:"scale(1)"},
     {transform:"scale(1.06)",boxShadow:"0 0 16px #ffd87daa",borderColor:"#ffd87d",offset:.35},
     {transform:"scale(1)"}
   ],{duration:480,easing:"ease-out"});
+}
+
+function renderCollected() {
+  // Credit items on arrival and deduct them as soon as they leave the counter.
+  document.querySelector("#collected").textContent=puzzle.checkpoints.filter(
+    i=>route.includes(i) && !checkpointFlights.has(i)
+  ).length;
+}
+function clearCheckpointFlights() {
+  for(const {animation,sprite,cell} of checkpointFlights.values()) {
+    animation.cancel();
+    sprite.remove();
+    cell.classList.remove("in-flight");
+  }
+  checkpointFlights.clear();
+}
+function flyCheckpoint(i,collecting,delay=0) {
+  const active=checkpointFlights.get(i);
+  if(active) {
+    active.animation.reverse();
+    return;
+  }
+  const cell=main.querySelector('[data-i="'+i+'"]');
+  const mark=cell.querySelector(".mark");
+  const counter=main.querySelector(".checkpoint-count .piece-1");
+  if(reducedMotion?.matches || !mark.animate) return;
+
+  const a=mark.getBoundingClientRect(), b=counter.getBoundingClientRect();
+  if(!a.width || !b.width) return;
+  const dx=b.left+b.width/2-a.left-a.width/2;
+  const dy=b.top+b.height/2-a.top-a.height/2;
+  const lift=Math.min(135,Math.max(58,Math.hypot(dx,dy)*.23));
+  const sprite=document.createElement("span");
+  sprite.className="checkpoint-flight";
+  sprite.setAttribute("aria-hidden","true");
+  Object.assign(sprite.style,{
+    left:a.left+window.scrollX+"px",top:a.top+window.scrollY+"px",
+    width:a.width+"px",height:a.height+"px",
+    backgroundImage:getComputedStyle(mark).backgroundImage
+  });
+  main.append(sprite);
+  cell.classList.add("in-flight");
+
+  // A short lift at either end lets the same arc play in reverse on undo.
+  const frames=Array.from({length:31},(_,k)=>{
+    const t=k/30, travel=t*t*(3-2*t), arc=Math.sin(Math.PI*t);
+    const x=dx*travel, y=dy*travel-lift*arc;
+    const scale=1+(b.width/a.width-1)*travel+.18*arc;
+    return {transform:`translate(${x}px,${y}px) rotate(${arc*18}deg) scale(${scale})`};
+  });
+  const animation=sprite.animate(frames,{
+    duration:660,delay,direction:collecting?"normal":"reverse",fill:"both"
+  });
+  checkpointFlights.set(i,{animation,sprite,cell});
+  animation.onfinish=()=>{
+    if(checkpointFlights.get(i)?.animation!==animation) return;
+    checkpointFlights.delete(i);
+    sprite.remove();
+    cell.classList.remove("in-flight");
+    renderCollected();
+    if(route.includes(i)) pulseCheckpointCount();
+  };
 }
 function move(i) {
   const last=route.at(-1);
@@ -847,7 +912,6 @@ function move(i) {
   const collected=puzzle.tiles[i]==="C";
   playEffect(collected?"checkpoint":"step");
   refresh();
-  if(collected) celebratePickup();
 }
 function complete() {
   if(remainingTime()<=0) {expireLevel();return;}
@@ -1055,7 +1119,11 @@ window.addEventListener("pageshow",event=>{
 });
 window.addEventListener("resize",()=>{
   const board=main.querySelector(".board");
-  if(screen==="game") paint(board,puzzle,route,hint);
+  if(screen==="game") {
+    clearCheckpointFlights();
+    renderCollected();
+    paint(board,puzzle,route,hint);
+  }
 });
 syncSoundButtons();
 show("home");
