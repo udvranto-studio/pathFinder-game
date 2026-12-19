@@ -352,6 +352,42 @@ function streak() {
   }
   return count;
 }
+function launchFireworks(panel) {
+  if(reducedMotion?.matches) return;
+  const layer=document.createElement("div");
+  layer.className="fireworks";
+  layer.setAttribute("aria-hidden","true");
+  panel.prepend(layer);
+  const radius=Math.min(96,panel.clientWidth*.16);
+  const bursts=[
+    [16,32,200,"#65ffcf"],[84,24,470,"#ffcf60"],
+    [12,52,850,"#ff8da8"],[87,49,1120,"#7be8ff"],
+    [23,15,1440,"#ffe083"],[76,15,1510,"#8bffcf"]
+  ];
+  for(const [x,y,delay,color] of bursts) {
+    for(let i=0;i<18;i++) {
+      const angle=i*Math.PI/9;
+      const reach=radius*(i%2 ? .62 : 1);
+      const ray=document.createElement("i");
+      ray.style.left=x+"%";
+      ray.style.top=y+"%";
+      ray.style.color=i%5===0?"#fff":color;
+      layer.append(ray);
+      // Spread quickly, slow down, then fall as the glow fades.
+      const frame=(distance,drop,scale,opacity)=>({
+        transform:`translate(${Math.cos(angle)*reach*distance}px,${Math.sin(angle)*reach*distance+radius*drop}px) rotate(${angle}rad) scale(${scale})`,
+        opacity
+      });
+      ray.animate([
+        frame(0,0,.25,0),
+        {...frame(.32,0,1,1),offset:.12},
+        {...frame(.83,.07,.75,.98),offset:.45},
+        frame(1,.41,.12,0)
+      ],{duration:950,delay,fill:"both"});
+    }
+  }
+  setTimeout(()=>layer.remove(),2600);
+}
 function rewardStars(count) {
   return [...starText(count)].map((star,i)=>
     `<span aria-hidden="true" class="${i<count?"earned":"empty"}" style="--order:${i}">${star}</span>`
@@ -677,6 +713,7 @@ function show(next) {
         <button class="secondary" id="replay">Play Again</button>
         ${canAdvance?`<button class="action" data-level="${levelIndex+1}">Next Level</button>`:""}
       </div></section>`;
+    launchFireworks(main.querySelector(".completion"));
   }
   if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
   const heading=main.querySelector("h1");
