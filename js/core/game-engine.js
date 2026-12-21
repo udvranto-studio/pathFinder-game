@@ -1,0 +1,80 @@
+"use strict";
+
+function start(i,day=null) {
+  levelIndex=i; dailyDate=day;
+  puzzle=boardData(campaignRows(day?dailyRows(day):levels[i][1],i));
+  levelTimeLimitMs=levelTimeLimit(i);
+  route=[puzzle.start];
+  remainingMs=levelTimeLimitMs;
+  timerStartedAt=0; hint=-1;
+  optimal=solution(puzzle,[puzzle.start]).length-1;
+  show("game");
+  playEffect("start");
+}
+
+function lockedFinish(i) {
+  return i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell));
+}
+
+function reject(text,cell) {
+  const board=main.querySelector(".board");
+  board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
+  const tile=board.querySelector('[data-i="'+cell+'"]');
+  if(tile && (tile.classList.contains("block") || lockedFinish(cell))) {
+    flashBlockedCell(tile);
+    board.querySelector('.cell[tabindex="0"]').focus({preventScroll:true});
+  } else {
+    tile?.setAttribute("aria-invalid","true");
+  }
+  updateStatus(text,true);
+  playEffect("invalid");
+}
+function undoStep() {
+  if(route.length<=1) return;
+  route.pop();
+  hint=-1;
+  refresh();
+  playEffect("undo");
+}
+
+function move(i) {
+  const last=route.at(-1);
+  if(i===last) return;
+  if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
+  if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
+  if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
+  if(lockedFinish(i)) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
+  route.push(i); hint=-1;
+  if(i===puzzle.end) return complete();
+  if(i===puzzle.end) {
+    if(remainingTime()<=0) return expireLevel();
+    pauseTimer();
+    refresh();
+    screen="finishing"; drag=null;
+    setTimeout(()=>{if(screen==="finishing") complete();},320);
+    return;
+  }
+  const collected=puzzle.tiles[i]==="C";
+  playEffect(collected?"checkpoint":"step");
+  refresh();
+}
+
+function scoreRoute(moves,shortest) {
+  return moves===shortest?3:moves<=shortest+2?2:1;
+}
+
+function complete() {
+  if(remainingTime()<=0) {expireLevel();return;}
+  pauseTimer();
+  const time=Math.max(0,levelTimeLimitMs-remainingMs);
+  const moves=route.length-1;
+  const stars=scoreRoute(moves,optimal);
+  const records=dailyDate?store.daily:store.stars, key=dailyDate||levelIndex;
+  const firstClear=!dailyDate && !records[key];
+  records[key]=Math.max(records[key]||0,stars);
+  const previousBest=store.bestTimes[key];
+  const newBest=previousBest===undefined||time<previousBest;
+  if(newBest) store.bestTimes[key]=time;
+  const unlockedKit=firstClear && Object.values(kits).find(kit=>kit.at===campaignStats().total);
+  result={unlockedKit,moves,stars,time,bestTime:store.bestTimes[key],newBest,saved:save()}; playEffect("complete"); show("complete");
+}
