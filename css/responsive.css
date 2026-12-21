@@ -1,0 +1,32 @@
+@media (min-width:761px) and (max-width:1050px) {
+  .island-stage { aspect-ratio:1.1; }
+  .game-tools { gap:9px; }
+  .legend span { padding:8px 1px; }
+  .game-meta { padding:10px 0; }
+  .stat-chip { padding-block:9px; }
+}
+@media (max-width:760px) {
+  .game-layout {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"heading" "notice" "time" "stats" "stage" "records" "buttons" "pieces";
+    gap:10px;
+  }
+  .notice-slot { min-height:3.4rem; }
+  .game-notice { padding:7px 10px; font-size:.84rem; }
+  .game-tools { display:contents; }
+  .game-head h1 { font-size:clamp(1.15rem,4.9vw,1.8rem); }
+  .level-badge { font-size:clamp(.7rem,2.7vw,.84rem); }
+  .counter { grid-area:stats; }
+  .timer-chip { grid-area:time; }
+  .stat-chip { padding:6px 12px; gap:10px; }
+  .stat-chip svg, .checkpoint-count .legend-piece { width:26px; }
+  .stat-chip strong { font-size:1.22rem; }
+  .timer-chip progress { height:8px; }
+  .island-stage { aspect-ratio:1; }
+  .game-meta { grid-area:records; padding:9px 0; }
+  .game-meta span { font-size:clamp(.68rem,3vw,.85rem); }
+  .controls { grid-area:buttons; gap:8px; }
+  .legend { grid-area:pieces; gap:5px; }
+  .legend span { font-size:clamp(.72rem,3.1vw,.9rem); padding:8px 1px; }
+  .legend .legend-piece { max-width:48px; }
+}
