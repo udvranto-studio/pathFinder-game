@@ -253,16 +253,34 @@ Then open **[http://localhost:8000](http://localhost:8000)** in any modern brows
 
 ## ⚙️ Game Engine & Architecture
 
-Everything runs cleanly out of three vanilla source files:
+PathFinder uses plain JavaScript and CSS. Open `index.html` directly for offline play or serve the repository as a static site. No bundler or package installation is needed.
 
-```text
-pathFinder-game/
-├── index.html   # Single-page application shell, metadata & inline PNG favicon
-├── styles.css   # Coastal sand/lagoon design system, HUD chips, high-contrast & animations
-├── game.js      # 30-level campaign, BigInt BFS solver, Daily generator, Web Audio synth & state
-├── assets/      # 3D artwork & isometric vector diagrams for README documentation
-└── README.md
-```
+| Location | Responsibility |
+| --- | --- |
+| [index.html](index.html) | Page shell, studio guide and script loading order |
+| [game.js](game.js) | Browser lifecycle and startup |
+| [js/levels/](js/levels/) | Chapter definitions, campaign order, timers, checkpoint placement and daily rotation |
+| [js/core/](js/core/) | Route solver, movement, scoring, countdown and saved progress |
+| [js/characters/](js/characters/) | Character kits, unlocks and chooser cards |
+| [js/ui/](js/ui/) | Screens, map, board and status messages |
+| [js/input/](js/input/) | Keyboard, pointer, touch and button controls |
+| [js/effects/](js/effects/) | Audio, checkpoint flights and celebrations |
+| [styles.css](styles.css), [css/](css/), [characters.css](characters.css) | Shared styles, screen layouts, artwork and responsive rules |
+| [tests/campaign.test.js](tests/campaign.test.js) | Node tests for the campaign, scoring and saved progress |
+
+### Editing chapters
+
+| Chapter | Levels | Source |
+| --- | --- | --- |
+| First Trails | 1–10 | [first-trails.js](js/levels/first-trails.js) |
+| Marked Routes | 11–20 | [marked-routes.js](js/levels/marked-routes.js) |
+| Deep Terrain | 21–30 | [deep-terrain.js](js/levels/deep-terrain.js) |
+
+Each chapter defines the terrain, time in seconds, checkpoint targets and board rows. Keep existing levels in order because saved stars and best times use their indices. The daily puzzle also depends on the campaign order and length.
+
+The scripts share classic browser bindings and load in the order declared in `index.html` using `defer`. This keeps direct file access working. Load chapter definitions before [level-manager.js](js/levels/level-manager.js) and keep `game.js` last.
+
+Run `node --test tests/campaign.test.js` from the repository root with Node 20 or newer. The tests load scripts in page order with a simulated DOM. Check rendering, audio and controls in a browser as well.
 
 ### 🧠 Under the Hood
 
@@ -274,7 +292,7 @@ pathFinder-game/
 
 <div align="center">
 
-**Edit [`index.html`](index.html), [`styles.css`](styles.css), or [`game.js`](game.js) directly and reload — no build pipeline needed.**
+**Edit the relevant source file and reload the page to preview your changes.**
 
 <br />
 
