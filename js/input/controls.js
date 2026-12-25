@@ -83,6 +83,11 @@ main.addEventListener("pointerdown",event=>{
   prepareAudio();
   const board=cell.closest(".board");
   const i=Number(cell.dataset.i);
+  if(lockedGate(i)) {
+    event.preventDefault();
+    reject("Collect the golden key to open this gate.",i);
+    return;
+  }
   if(puzzle.tiles[i]==="#") {
     event.preventDefault();
     // Mouse feedback comes from an active route drag, never a hover or click.
@@ -136,7 +141,7 @@ document.addEventListener("keydown",event=>{
     undoStep();
   } else {
     const next=last+delta;
-    if(event.repeat && (puzzle.tiles[next]==="#" || lockedFinish(next))) return;
+    if(event.repeat && (puzzle.tiles[next]==="#" || lockedGate(next) || lockedFinish(next))) return;
     if(next===route.at(-2)) {
       reversingKey=key;
       undoStep();
