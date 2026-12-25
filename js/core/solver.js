@@ -3,7 +3,11 @@
 function boardData(rows) {
   const tiles = rows.join("");
   return {n:rows.length,tiles,keyCell:tiles.indexOf("K"),start:tiles.indexOf("S"),end:tiles.indexOf("D"),
-    checkpoints:[...tiles].flatMap((tile,i)=>tile==="C" ? [i] : [])};
+    checkpoints:[...tiles].flatMap((tile,i)=>tile==="C" || tile==="L" ? [i] : [])};
+}
+// The trap bridge closes as the gate opens. Undo derives both from the route.
+function keyBlocks(tile,hasKey) {
+  return tile==="T" ? hasKey : (tile==="G" || tile==="L") && !hasKey;
 }
 function neighbors(i,n) {
   const cells = [];
@@ -30,7 +34,7 @@ function solution(board, prefix, maxStates=Infinity) {
     for (const next of neighbors(cell,board.n)) {
       const bit=1n<<BigInt(next);
       if (board.tiles[next]==="#" || (state.visited&bit)) continue;
-      if (board.tiles[next]==="G" && !(state.visited&keyBit)) continue;
+      if (keyBit && keyBlocks(board.tiles[next],Boolean(state.visited&keyBit))) continue;
       const mask=state.visited|bit;
       const key=mask*64n+BigInt(next);
       if (seen.has(key)) continue;
