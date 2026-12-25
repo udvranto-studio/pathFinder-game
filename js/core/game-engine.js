@@ -14,7 +14,7 @@ function start(i,day=null) {
 
 // The route is the inventory, so undo and restart automatically restore the lock.
 function lockedGate(i) {
-  return puzzle.tiles[i]==="G" && !route.includes(puzzle.keyCell);
+  return keyBlocks(puzzle.tiles[i],route.includes(puzzle.keyCell));
 }
 
 function lockedFinish(i) {
@@ -22,6 +22,10 @@ function lockedFinish(i) {
 }
 
 function reject(text,cell) {
+  if(lockedGate(cell)) {
+    if(puzzle.tiles[cell]==="L") text="Find the key to unlock this checkpoint.";
+    if(puzzle.tiles[cell]==="T") text="The bridge closed. Undo past the key to reopen it.";
+  }
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
   const tile=board.querySelector('[data-i="'+cell+'"]');
@@ -60,7 +64,7 @@ function move(i) {
     setTimeout(()=>{if(screen==="finishing") complete();},320);
     return;
   }
-  const collected=puzzle.tiles[i]==="C" || i===puzzle.keyCell;
+  const collected=puzzle.checkpoints.includes(i) || i===puzzle.keyCell;
   playEffect(collected?"checkpoint":"step");
   refresh();
 }
