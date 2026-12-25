@@ -2,7 +2,7 @@
 
 // Keep chapter order stable: saves and daily puzzles use zero-based level indices.
 const originalChapters = [firstTrails, markedRoutes, deepTerrain];
-const chapters = [...originalChapters, lostGates];
+const chapters = [...originalChapters, lostGates, tidalBridges];
 // Preserve the original daily schedule when the campaign grows.
 const dailyCount = originalChapters.reduce((sum,chapter)=>sum+chapter.levels.length,0);
 const levels = chapters.flatMap(chapter=>chapter.levels);

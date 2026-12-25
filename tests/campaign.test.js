@@ -32,8 +32,8 @@ function loadGame(saved = {}) {
 test("campaign boards, hints and progression",()=>{
   const run=loadGame();
   const game=run("({chapters,levels,store,campaignRows,boardData,solution,neighbors,levelTimeLimit,unlocked,campaignIndex,campaignStats})");
-  assert.equal(game.chapters.length,4);
-  assert.equal(game.levels.length,40);
+  assert.equal(game.chapters.length,5);
+  assert.equal(game.levels.length,50);
   for(const [i,[name,rows]] of game.levels.entries()) {
     assert.equal(game.campaignIndex(),i);
     assert.ok(game.unlocked(i));
@@ -46,11 +46,11 @@ test("campaign boards, hints and progression",()=>{
     assert.ok(board.checkpoints.every(n=>route.includes(n)));
     assert.ok(route.every((n,k)=>board.tiles[n]!=="#" && (!k||game.neighbors(route[k-1],board.n).includes(n))));
     assert.equal(game.solution(board,route.slice(0,2))[0],route[1]);
-    assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270][Math.floor(i/10)]+i%10*[5,6,10,0][Math.floor(i/10)]));
+    assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270,300][Math.floor(i/10)]+i%10*[5,6,10,0,5][Math.floor(i/10)]));
     game.store.stars[i]=3;
   }
-  assert.equal(game.campaignStats().stars,120);
-  assert.equal(game.campaignIndex(),39);
+  assert.equal(game.campaignStats().stars,150);
+  assert.equal(game.campaignIndex(),49);
 });
 
 test("existing progress, settings, unlocks and scoring",()=>{
@@ -97,10 +97,10 @@ test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge ti
   }
 });
 
-test("play all ten puzzles with hints, undo the key and advance to the finale",()=>{
+test("play all twenty key puzzles with hints, undo the key and advance to the finale",()=>{
   const run=loadGame({stars:{29:3}});
   run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}");
-  for(let i=30;i<40;i++) {
+  for(let i=30;i<50;i++) {
     assert.ok(run("unlocked("+i+")"));
     run("start("+i+")");
     const path=run("solution(puzzle,route)");
@@ -116,7 +116,7 @@ test("play all ten puzzles with hints, undo the key and advance to the finale",(
       run("move("+step+")");
     }
     assert.ok(run('screen==="complete" && store.stars[levelIndex]===3'));
-    assert.equal(run('main.innerHTML.includes("Next Level")'),i<39);
+    assert.equal(run('main.innerHTML.includes("Next Level")'),i<49);
   }
 });
 
@@ -126,6 +126,34 @@ test("legacy slots cannot skip the new puzzles or erase later wins",()=>{
   assert.equal(run("store.lostGatesV1.previous.bestTimes[31]"),500);
   run("store.stars[31]=3; restoreProgress()");
   assert.ok(run("unlocked(32)"));
+});
+
+test("Tidal Bridges preserves real progress and archives only old chapter scores",()=>{
+  const run=loadGame({lostGatesV1:{},stars:{39:2,40:3,49:1},bestTimes:{39:111,49:222}});
+  assert.ok(run("unlocked(40) && !unlocked(41) && store.stars[39]===2 && store.bestTimes[39]===111"));
+  assert.equal(run("store.tidalBridgesV1.previous.bestTimes[49]"),222);
+  assert.equal(run("store.stars[49]"),undefined);
+  run("store.stars[40]=3; restoreProgress()");
+  assert.ok(run("unlocked(41)"));
+});
+
+test("each drawbridge spans its path and the new routes grow in length",()=>{
+  const run=loadGame();
+  const {levels,boardData,solution,neighbors,boardMarkup}=run("({levels,boardData,solution,neighbors,boardMarkup})");
+  let moves=0;
+  for(const [name,rows] of levels.slice(39)) {
+    const board=boardData(rows), {tiles,n,start}=board;
+    const span=tiles.indexOf("T");
+    const exits=neighbors(span,n).filter(i=>tiles[i]!=="#");
+    assert.equal(exits.length,2,name);
+    assert.equal(exits[0]+exits[1],2*span,name);
+    const markup=boardMarkup(board);
+    assert.ok(markup.includes("drawbridge"),name);
+    assert.equal(markup.includes("drawbridge vertical"),Math.abs(span-exits[0])===n,name);
+    const path=solution(board,[start]);
+    assert.ok(path.length-1>moves,name);
+    moves=path.length-1;
+  }
 });
 
 test("Daily Challenge stays on its original 30-level cycle",()=>{

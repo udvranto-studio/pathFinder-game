@@ -1,5 +1,7 @@
-.coast-jumps { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.coast-jumps { grid-template-columns:repeat(5,minmax(0,1fr)); }
 .coast-region:nth-of-type(4) { --shore:#ffdb8a; --water:#216958; --land:#947039; }
+.coast-region:nth-of-type(5) { --shore:#ffdf92; --water:#155571; --land:#208474; }
+@media(max-width:760px) { .coast-jumps { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:580px) { .coast-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 .key-level .counter { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
@@ -79,18 +81,50 @@
 .sealed .seal b::before { border-width:clamp(1px,.37cqw,4px); }
 .sealed[aria-disabled="true"] .mark { opacity:.62; }
 .sealed[aria-disabled="false"] .seal { transform:scale(.2); opacity:0; }
-.bridge .planks {
-  pointer-events:none; position:absolute; inset:3%; border-radius:10%;
-  background:
-    linear-gradient(#0000 16%,#442013 16% 21%,transparent 21% 79%,#442013 79% 84%,transparent 84%),
-    repeating-linear-gradient(115deg,#ffcc4a 0 12%,#78351e 12% 24%);
-  box-shadow:inset 0 0 0 2px #75391e;
-}
-.bridge[aria-disabled="true"] .planks {
-  background:linear-gradient(45deg,transparent 43%,#ff6250 44% 56%,transparent 57%),
-    linear-gradient(-45deg,transparent 43%,#ff6250 44% 56%,transparent 57%),#522835;
-}
-.bridge.path .planks { opacity:.52; }
 @media(prefers-reduced-motion:no-preference) {
   .sealed .seal { transition:opacity .22s,transform .3s; }
+}
+
+/* Both leaves pivot on the bank. Keep the drawn route above the water. */
+.drawbridge {
+  position:absolute; inset:2%; overflow:hidden; border-radius:12%;
+  pointer-events:none; background:radial-gradient(ellipse,#10cace,#037e90 68%,#05394a);
+  box-shadow:inset 0 1px 2px #b0ffff, inset 0 -3px 4px #00374b;
+}
+.drawbridge.vertical { transform:rotate(90deg); }
+.drawbridge .water {
+  position:absolute; inset:-30%;
+  background:repeating-radial-gradient(ellipse at 42% 49%,transparent 0 13%,#98ffff88 15%,transparent 17% 24%);
+  transform:rotate(-15deg) scaleY(.68);
+}
+.drawbridge .deck { position:absolute; inset:23% 0; perspective:30cqw; }
+.drawbridge .deck i {
+  position:absolute; inset:0 50% 0 0; transform-origin:left;
+  border-radius:9%; border:1px solid #724018;
+  background:
+    radial-gradient(circle at var(--pin,15%) 15%,#ffef98 0 4%,#99500b 5%,transparent 7%),
+    radial-gradient(circle at var(--pin,15%) 85%,#ffef98 0 4%,#99500b 5%,transparent 7%),
+    repeating-linear-gradient(#ffe2a5 0 3%,#e79643 6%,#ffbd66 21%,#ca762d 29%,#87451a 33.333%);
+  box-shadow:0 2px #75401c,0 4px 4px #00253599;
+}
+.drawbridge .deck i + i { inset:0 0 0 50%; transform-origin:right; transform:rotateY(0deg); --pin:85%; }
+.bridge[aria-disabled="true"] .deck i { transform:rotateY(-69deg); box-shadow:4px 3px 1px #6f3916,8px 5px 5px #00253399; }
+.bridge[aria-disabled="true"] .deck i + i { transform:rotateY(69deg); }
+.drawbridge .rail { position:absolute; inset:4% 3% auto; height:16%; }
+.drawbridge .rail:last-child { top:80%; transform:scaleY(-1); }
+.drawbridge .chain { width:100%; height:100%; display:block; }
+.drawbridge .rail::before,.drawbridge .rail::after {
+  content:""; position:absolute; top:0; left:0; height:100%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 42% 35%,#fff9b0,#f8ba38 40%,#9d5817 48%,#572e10 73%);
+  box-shadow:0 1px 1px #241204;
+}
+.drawbridge .rail::after { left:auto; right:0; }
+.bridge[aria-disabled="true"] .rail::before,.bridge[aria-disabled="true"] .rail::after {
+  background:radial-gradient(circle at 45% 38%,#fff6bf,#ff5343 40%,#ce2121 52%,#743710 69%);
+  box-shadow:0 0 5px 1px #ff442e;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .drawbridge .water { animation:bridge-ripples 3.2s ease-in-out infinite alternate; }
+  .drawbridge .deck i { transition:transform .58s ease-in-out,box-shadow .58s ease; }
+  @keyframes bridge-ripples { to { transform:translate(5%,4%) rotate(5deg) scaleY(.86); opacity:.56; } }
 }

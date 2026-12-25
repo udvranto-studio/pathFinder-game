@@ -44,22 +44,26 @@ function fastestBestTime() {
   return times.length ? formatTime(Math.min(...times)) : "—";
 }
 
+// Old campaign scores in reused slots must not pre-clear a new chapter.
+function archiveLegacyScores(version,first,last) {
+  if(store[version]) return;
+
+  const previous={stars:{},bestTimes:{}};
+  for(const field of ["stars","bestTimes"]) {
+    for(let i=first-1;i<last;i++) {
+      if(store[field][i]===undefined) continue;
+      previous[field][i]=store[field][i];
+      delete store[field][i];
+    }
+  }
+  store[version]={previous};
+  save();
+}
+
 function restoreProgress() {
   store.bestTimes ??= {};
-  // Older campaigns reused slots 32–40. Keep their records separately so
-  // they cannot pre-clear the new puzzles. First Key retains its progress.
-  if(!store.lostGatesV1) {
-    const previous={stars:{},bestTimes:{}};
-    for(const field of ["stars","bestTimes"]) {
-      for(let i=31;i<40;i++) {
-        if(store[field][i]===undefined) continue;
-        previous[field][i]=store[field][i];
-        delete store[field][i];
-      }
-    }
-    store.lostGatesV1={previous};
-    save();
-  }
+  archiveLegacyScores("lostGatesV1",32,40);
+  archiveLegacyScores("tidalBridgesV1",41,50);
   // Keep earned progress and preferences, but discard unfinished attempts from older saves.
   if("drafts" in store || "draftRemaining" in store) {
     delete store.drafts;

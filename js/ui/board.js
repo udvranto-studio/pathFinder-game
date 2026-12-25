@@ -11,17 +11,29 @@ function gateArt(open=false) {
   return `<span aria-hidden="true" class="wood-gate${open?" open":""}"><i></i><i></i><b></b></span>`;
 }
 
+function drawbridgeArt(board,i) {
+  const vertical=neighbors(i,board.n).some(j=>Math.abs(j-i)===board.n && board.tiles[j]!=="#");
+  const rail='<svg class="chain" viewBox="0 0 100 15" preserveAspectRatio="none">'+
+    '<path d="M8 3 Q50 21 92 3" fill="none" stroke="#975213" stroke-width="4"/>'+
+    '<path d="M8 2 Q50 20 92 2" fill="none" stroke="#ffe088" stroke-width="2.5" stroke-dasharray="5 2"/></svg>';
+  return `<span class="drawbridge${vertical?" vertical":""}" aria-hidden="true">
+    <span class="water"></span>
+    <span class="deck"><i></i><i></i></span>
+    <span class="rail">${rail}</span><span class="rail">${rail}</span>
+  </span>`;
+}
+
 function boardMarkup(board) {
   const kinds={L:"checkpoint sealed",T:"bridge",K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={L:prize+" checkpoint",T:"Striped bridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={L:prize+" checkpoint",T:"Wooden drawbridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?'<span class="planks" aria-hidden="true"></span>':"")+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?drawbridgeArt(board,i):"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
@@ -38,9 +50,10 @@ function paint(boardNode,board,steps,nextHint=-1) {
     const tile=board.tiles[i];
     if(tile==="L" || tile==="T") {
       const blocked=keyBlocks(tile,visited.has(board.keyCell));
-      const label=tile==="T"?"striped bridge":currentKit().items[0]+" checkpoint";
+      const label=tile==="T"?"wooden drawbridge":currentKit().items[0]+" checkpoint";
       el.setAttribute("aria-disabled",String(blocked));
-      el.setAttribute("aria-label",(blocked?"Locked ":"Open ")+label+", row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
+      const state=tile==="T"?(blocked?"Raised ":"Walkable "):(blocked?"Locked ":"Open ");
+      el.setAttribute("aria-label",state+label+", row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
     }
     if(tile==="G") {
       const open=visited.has(board.keyCell);
@@ -110,7 +123,7 @@ const keyGuides={
   crossing:["Key & Lock","Find the key. Leave a path back to the gate.","Gate open. Collect the remaining checkpoints."],
   shortcut:["Shortcut","The gate is optional. Use the key for a shorter route.","Shortcut open. Aim for three stars."],
   seal:["Sealed checkpoints","One key unlocks every padlocked item.","Seals lifted. Collect every checkpoint."],
-  trap:["Key or Trap","The key opens the gate but closes the striped bridge.","Gate open, bridge closed. Undo past the key to switch back."]
+  trap:["Key or Trap","The key opens the gate and raises the drawbridge.","Gate open, bridge raised. Undo past the key to lower it."]
 };
 
 function refresh() {

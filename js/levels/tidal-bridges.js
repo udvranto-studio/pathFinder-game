@@ -1,0 +1,105 @@
+"use strict";
+
+// T is a drawbridge. Cross it before collecting K to open G.
+const tidalBridges = {
+  name:"Master", title:"Tidal Bridges", terrain:"deep",
+  description:"Cross the drawbridge before the key raises it.",
+  timeSeconds:{base:300,perLevel:5},
+  levels:[
+    ["Tidal Crossing", [
+      ".D....#",
+      ".#..CC#",
+      "##.#C#.",
+      "#..CGC.",
+      "#..CKCC",
+      "..#...S",
+      "C.T...#"
+    ], "trap"],
+    ["Ferry Bend", [
+      "....S.#",
+      "##.CGCC",
+      ".C..#..",
+      ".#C.#.C",
+      ".#CD#..",
+      "T##.#.C",
+      "C....K."
+    ], "trap"],
+    ["Ropewalk", [
+      "#K.C.#.",
+      "C..#...",
+      "..C#S#C",
+      "##G.C#.",
+      ".#C.C#.",
+      "..C.#..",
+      "D#..TC."
+    ], "trap"],
+    ["Hidden Quay", [
+      "...##.#",
+      "T#CC.C.",
+      "....#.#",
+      "C#S....",
+      ".#.#C#.",
+      ".#.CG#.",
+      "KC..DC."
+    ], "trap"],
+    ["Saltwater Loop", [
+      "...T..C",
+      "S.###..",
+      ".GC.K#.",
+      "C#C.C#.",
+      "..C#..C",
+      "##.##.D",
+      "......."
+    ], "trap"],
+    ["The Narrows", [
+      "C..#.C.#",
+      "T#..S.G#",
+      "C###....",
+      ".#...##.",
+      "C..#K#.C",
+      ".....#CC",
+      ".C##...#",
+      "#..#.D.."
+    ], "trap"],
+    ["The Causeway", [
+      "..C...##",
+      "#.#....D",
+      ".G#CC##.",
+      "C....###",
+      ".CS#....",
+      "C.####..",
+      ".##C.TC.",
+      "K..C.##."
+    ], "trap"],
+    ["Twisting Inlet", [
+      "........",
+      "S.#C..#.",
+      ".#CC.##.",
+      "...##D#T",
+      "#...C.#.",
+      "..#GC#.C",
+      "#C.#.CC#",
+      "...K.###"
+    ], "trap"],
+    ["Storm Channel", [
+      "#C..##.#",
+      ".G#..#CC",
+      ".#C.C#.C",
+      ".K......",
+      "D..#..#C",
+      "#....##T",
+      ".C.#..#.",
+      ".###S..."
+    ], "trap"],
+    ["Last Passage", [
+      "#C.....#",
+      "..G###.D",
+      "##...##.",
+      "...C#...",
+      "#.#...#C",
+      ".C.#S##.",
+      "..C#.K#T",
+      "C..CCCC."
+    ], "trap"]
+  ]
+};
