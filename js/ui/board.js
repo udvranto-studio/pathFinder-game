@@ -12,16 +12,16 @@ function gateArt(open=false) {
 }
 
 function boardMarkup(board) {
-  const kinds={K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
+  const kinds={L:"checkpoint sealed",T:"bridge",K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={L:prize+" checkpoint",T:"Striped bridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():"")+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?'<span class="planks" aria-hidden="true"></span>':"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
@@ -35,7 +35,14 @@ function paint(boardNode,board,steps,nextHint=-1) {
   cells[board.end].classList.toggle("finish-ready",ready);
   cells[board.end].setAttribute("aria-disabled",String(!ready));
   cells.forEach((el,i)=>{
-    if(board.tiles[i]==="G") {
+    const tile=board.tiles[i];
+    if(tile==="L" || tile==="T") {
+      const blocked=keyBlocks(tile,visited.has(board.keyCell));
+      const label=tile==="T"?"striped bridge":currentKit().items[0]+" checkpoint";
+      el.setAttribute("aria-disabled",String(blocked));
+      el.setAttribute("aria-label",(blocked?"Locked ":"Open ")+label+", row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
+    }
+    if(tile==="G") {
       const open=visited.has(board.keyCell);
       el.querySelector(".wood-gate").classList.toggle("open",open);
       el.setAttribute("aria-disabled",String(!open));
@@ -99,6 +106,13 @@ function updateStatus(text,error=false,announceOnly=false) {
   if(el.hidden) showNotice(el);
   else if(!el.classList.contains("leaving")) hideNotice(el);
 }
+const keyGuides={
+  crossing:["Key & Lock","Find the key. Leave a path back to the gate.","Gate open. Collect the remaining checkpoints."],
+  shortcut:["Shortcut","The gate is optional. Use the key for a shorter route.","Shortcut open. Aim for three stars."],
+  seal:["Sealed checkpoints","One key unlocks every padlocked item.","Seals lifted. Collect every checkpoint."],
+  trap:["Key or Trap","The key opens the gate but closes the striped bridge.","Gate open, bridge closed. Undo past the key to switch back."]
+};
+
 function refresh() {
   const board=main.querySelector(".board");
   let delay=0;
@@ -121,8 +135,13 @@ function refresh() {
   if(puzzle.keyCell>=0) {
     const open=route.includes(puzzle.keyCell);
     document.querySelector("#key-count").textContent=open?"1":"0";
-    document.querySelector(".key-guide").classList.toggle("unlocked",open);
-    document.querySelector("#gate-status").textContent=open?"Gate open. Follow the path through.":"Collect the key to open the gate.";
+    const mode=levels[levelIndex][2];
+    const guide=document.querySelector(".key-guide");
+    guide.classList.toggle("unlocked",open);
+    guide.dataset.mode=mode;
+    const [heading,before,after]=keyGuides[mode];
+    guide.querySelector("h2").textContent=heading;
+    document.querySelector("#gate-status").textContent=open?after:before;
   }
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
