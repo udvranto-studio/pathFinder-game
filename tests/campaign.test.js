@@ -33,7 +33,7 @@ test("campaign boards, hints and progression",()=>{
   const run=loadGame();
   const game=run("({chapters,levels,store,campaignRows,boardData,solution,neighbors,levelTimeLimit,unlocked,campaignIndex,campaignStats})");
   assert.equal(game.chapters.length,4);
-  assert.equal(game.levels.length,31);
+  assert.equal(game.levels.length,40);
   for(const [i,[name,rows]] of game.levels.entries()) {
     assert.equal(game.campaignIndex(),i);
     assert.ok(game.unlocked(i));
@@ -49,8 +49,8 @@ test("campaign boards, hints and progression",()=>{
     assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270][Math.floor(i/10)]+i%10*[5,6,10,0][Math.floor(i/10)]));
     game.store.stars[i]=3;
   }
-  assert.equal(game.campaignStats().stars,93);
-  assert.equal(game.campaignIndex(),30);
+  assert.equal(game.campaignStats().stars,120);
+  assert.equal(game.campaignIndex(),39);
 });
 
 test("existing progress, settings, unlocks and scoring",()=>{
@@ -64,41 +64,68 @@ test("existing progress, settings, unlocks and scoring",()=>{
   assert.equal(run("scoreRoute(9,6)"),1);
 });
 
-test("First Key unlocks after The summit, with a working hint at each step",()=>{
-  const stars=Object.fromEntries(Array.from({length:29},(_,i)=>[i,3]));
-  const run=loadGame({stars});
-  assert.equal(run("unlocked(30)"),false);
-  run("store.stars[29]=3");
-  assert.ok(run('unlocked(30) && campaignIndex()===30 && canSelect("panda")'));
-  const board=run("puzzle=boardData(campaignRows(levels[30][1],30))");
-  assert.equal(board.checkpoints.length,4);
-  const solve=run("solution");
-  const path=solve(board,[board.start]);
-  assert.equal(path.length-1,24);
-  assert.ok(path.includes(board.keyCell));
-  assert.ok(path.indexOf(board.keyCell)<path.indexOf(board.tiles.indexOf("G")));
-  for(let i=1;i<path.length;i++) assert.equal(solve(board,path.slice(0,i))[1],path[i]);
-  assert.equal(solve({...board,keyCell:-1},[board.start]),null);
+test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge timing",()=>{
+  const run=loadGame();
+  const {levels,boardData,solution,neighbors}=run("({levels,boardData,solution,neighbors})");
+  for(const [name,rows,mode] of levels.slice(30)) {
+    const board=boardData(rows), {tiles,start,n,keyCell}=board;
+    assert.ok(rows.every(row=>row.length===n),name);
+    const path=solution(board,[start]);
+    const gate=tiles.indexOf("G"), keyStep=path.indexOf(keyCell);
+    assert.ok(keyStep>0,name);
+    if(mode!=="seal") assert.ok(path.indexOf(gate)>keyStep,name);
+    const bypass=solution({...board,tiles:tiles.replace("K","#")},[start]);
+    if(mode==="shortcut") {
+      assert.ok(bypass && bypass.length>=path.length+4,name);
+    } else assert.equal(bypass,null,name);
+    if(mode==="crossing") {
+      const reachable=new Set([start]);
+      for(const cell of reachable) for(const next of neighbors(cell,n)) {
+        if(!"#KGD".includes(tiles[next])) reachable.add(next);
+      }
+      assert.ok(neighbors(gate,n).filter(i=>reachable.has(i)).length>=2,name);
+    }
+    if(mode==="seal") {
+      const seals=board.checkpoints.filter(i=>tiles[i]==="L");
+      assert.ok(seals.length && seals.every(i=>path.indexOf(i)>keyStep),name);
+    }
+    if(mode==="trap") {
+      const bridge=path.indexOf(tiles.indexOf("T"));
+      assert.ok(bridge>0 && bridge<keyStep);
+      assert.equal(solution({...board,tiles:tiles.replace("T","#")},[start]),null);
+    }
+  }
 });
 
-test("locked moves do not advance, and undo across the key relocks the gate",()=>{
-  const run=loadGame();
-  run(`
-    puzzle=boardData(levels[30][1]);
-    route=[0,1,2,8,14];
-    let rejected;
-    reject=(text,i)=>{rejected=i;};
-    refresh=()=>{};
-    playEffect=()=>{};
-    move(15);
-  `);
-  assert.ok(run("rejected===15 && route.length===5 && lockedGate(15)"));
-  run("route=[0,6,12,18,24]; move(30)");
-  assert.equal(run("lockedGate(15)"),false);
-  run("undoStep()");
-  assert.equal(run("lockedGate(15)"),true);
-  run("move(30); [31,25,26,20,14,15].forEach(move)");
-  assert.ok(run("route.at(-1)===15 && lockedFinish(puzzle.end)"));
+test("play all ten puzzles with hints, undo the key and advance to the finale",()=>{
+  const run=loadGame({stars:{29:3}});
+  run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}");
+  for(let i=30;i<40;i++) {
+    assert.ok(run("unlocked("+i+")"));
+    run("start("+i+")");
+    const path=run("solution(puzzle,route)");
+    const key=run("puzzle.keyCell");
+    const locks=run('[...puzzle.tiles].flatMap((t,i)=>"GLT".includes(t)?[i]:[])');
+    for(const step of path.slice(1)) {
+      assert.equal(run("solution(puzzle,route)[1]"),step);
+      run("move("+step+")");
+      if(step!==key) continue;
+      for(const cell of locks) assert.equal(run("lockedGate("+cell+")"),run("puzzle.tiles["+cell+']==="T"'));
+      run("undoStep()");
+      for(const cell of locks) assert.equal(run("lockedGate("+cell+")"),run("puzzle.tiles["+cell+']!=="T"'));
+      run("move("+step+")");
+    }
+    assert.ok(run('screen==="complete" && store.stars[levelIndex]===3'));
+    assert.equal(run('main.innerHTML.includes("Next Level")'),i<39);
+  }
+});
+
+test("legacy slots cannot skip the new puzzles or erase later wins",()=>{
+  const run=loadGame({stars:{29:3,30:2,31:1,39:3},bestTimes:{31:500}});
+  assert.ok(run('unlocked(31) && !unlocked(32) && store.stars[30]===2 && !store.stars[39]'));
+  assert.equal(run("store.lostGatesV1.previous.bestTimes[31]"),500);
+  run("store.stars[31]=3; restoreProgress()");
+  assert.ok(run("unlocked(32)"));
 });
 
 test("Daily Challenge stays on its original 30-level cycle",()=>{
