@@ -1,0 +1,70 @@
+.coast-jumps { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.coast-region:nth-of-type(4) { --shore:#ffdb8a; --water:#216958; --land:#947039; }
+@media(max-width:580px) { .coast-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.key-level .counter { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.key-level .counter .stat-chip { padding-inline:2px; gap:5px; }
+.key-level .counter strong { font-size:clamp(1rem,2vw,1.42rem); }
+.key-level .counter :is(svg,.legend-piece,.gold-key) { width:clamp(22px,3vw,31px); }
+.key-guide {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:linear-gradient(125deg,#164949,#092d38); border:1px solid #529c93;
+  border-radius:15px; padding:12px;
+}
+.key-guide h2 { color:var(--gold); font-size:1.08rem; }
+.key-guide p { font-size:.87rem; line-height:1.35; margin-top:4px; }
+.gate-demo { display:flex; align-items:center; gap:4px; color:var(--mint); }
+.gate-demo > span { display:grid; justify-items:center; gap:4px; font-size:.72rem; color:var(--muted); }
+.key-guide:not(.unlocked) .gate-demo > span:first-child { color:var(--gold); }
+.key-guide.unlocked :is(h2,.gate-demo > span:last-child) { color:var(--mint); }
+@media(max-width:760px) {
+  .game-layout.key-level {
+    grid-template-areas:"heading" "notice" "time" "stats" "stage" "guide" "records" "buttons" "pieces";
+  }
+  .key-guide { grid-area:guide; padding:8px 10px; }
+}
+
+.gold-key, .key-tile .mark {
+  aspect-ratio:1; width:80%;
+  filter:drop-shadow(0 2px 1px #74340080);
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff5ac'/%3E%3Cstop offset='.38' stop-color='%23ffc21c'/%3E%3Cstop offset='.65' stop-color='%23ffec76'/%3E%3Cstop offset='1' stop-color='%23df7900'/%3E%3C/linearGradient%3E%3Cg transform='rotate(-45 40 40)' fill='url(%23g)' stroke='%23a45a0a' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 35H48V45H28V54H21V45H15V58H7V45H4Z'/%3E%3Ccircle cx='58' cy='40' r='17'/%3E%3Ccircle cx='58' cy='40' r='8' fill='%23522d0a'/%3E%3Crect x='36' y='31' width='7' height='18' rx='3'/%3E%3Cpath d='M6 38H34M47 33Q55 22 67 30' fill='none' stroke='%23fffbd0' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+.key-tile:not(.path) .mark { filter:drop-shadow(0 3px 1px #84421299) drop-shadow(0 0 5px #ffca29); }
+.key-tile.path .mark { opacity:0; transform:translateY(-30%) scale(.25); }
+.wood-gate {
+  position:relative; width:46px; aspect-ratio:1; overflow:hidden; pointer-events:none;
+  background:radial-gradient(ellipse at bottom,#c4ffe6,#158d79 48%,#062a35 88%);
+  border-radius:13%; border:2px solid #ffcc60; box-shadow:0 2px 3px #35170299;
+}
+.gate-tile .wood-gate { position:absolute; inset:2%; width:96%; }
+.wood-gate i {
+  position:absolute; inset:0 50% 0 0; transform-origin:left;
+  background:linear-gradient(#0000 10%,#ffd69b 11%,#89471e 16%,#4a2311 20%,transparent 21% 79%,#ffcf89 80%,#653017 88%,transparent 89%),
+    repeating-linear-gradient(90deg,#592710 0 4%,#aa6030 5%,#84421b 25%,#653217 33%);
+  box-shadow:inset 0 0 0 1px #472010;
+}
+.wood-gate i + i { inset:0 0 0 50%; transform-origin:right; }
+.wood-gate b {
+  position:absolute; width:49%; height:42%; top:39%; left:25.5%; border-radius:20%;
+  background:radial-gradient(circle at 50% 42%,#452306 0 15%,transparent 16%),
+    linear-gradient(125deg,#fffdb2,#ffc321 44%,#e6810a 90%);
+  box-shadow:inset 0 0 0 2px #ffd774,0 2px 3px #351400;
+}
+.wood-gate b::before {
+  content:""; position:absolute; left:15%; top:-56%; width:70%; height:60%;
+  border-radius:60% 60% 0 0; border:clamp(3px,.4vw,6px) solid #ffdf77; border-bottom:0;
+}
+.wood-gate b::after { content:""; position:absolute; inset:43% 44% 24%; background:#452306; }
+.wood-gate.open i { transform:scaleX(.21); }
+.wood-gate.open b { transform:translateY(-65%) scale(.3); opacity:0; }
+.wood-gate.open::after {
+  content:""; position:absolute; inset:32%; background:#ecfff2;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.gate-tile.path .wood-gate { opacity:.3; }
+@media(prefers-reduced-motion:no-preference) {
+  .wood-gate i { transition:transform .38s ease-in-out; }
+  .wood-gate b, .key-tile .mark { transition:transform .3s ease,opacity .28s; }
+  .key-tile:not(.path) .mark { animation:key-float 2s ease-in-out infinite; }
+  @keyframes key-float { 50% { translate:0 -6%; } }
+}
