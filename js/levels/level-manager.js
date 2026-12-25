@@ -1,7 +1,10 @@
 "use strict";
 
 // Keep chapter order stable: saves and daily puzzles use zero-based level indices.
-const chapters = [firstTrails, markedRoutes, deepTerrain];
+const originalChapters = [firstTrails, markedRoutes, deepTerrain];
+const chapters = [...originalChapters, lostGates];
+// Preserve the original daily schedule when the campaign grows.
+const dailyCount = originalChapters.reduce((sum,chapter)=>sum+chapter.levels.length,0);
 const levels = chapters.flatMap(chapter=>chapter.levels);
 const levelInfo = chapters.flatMap((chapter,chapterIndex)=>
   chapter.levels.map((_,step)=>({chapter,chapterIndex,step}))
@@ -16,6 +19,7 @@ function levelTimeLimit(index) {
 function campaignRows(rows,index) {
   const board=boardData(rows);
   const {chapter,step}=levelInfo[index];
+  if(board.keyCell>=0) return rows; // Hand-authored key routes have fixed checkpoints.
   const {base,every}=chapter.checkpoints;
   const target=base+Math.floor(step/every);
   if(board.checkpoints.length>=target) return rows;
@@ -68,11 +72,11 @@ function dailyIndex(day) {
   return Math.round((Date.parse(day+"T00:00:00Z")-Date.UTC(2026,0,1))/86400000);
 }
 function dailyLevel(day) {
-  return ((dailyIndex(day)*7%levels.length)+levels.length)%levels.length;
+  return ((dailyIndex(day)*7%dailyCount)+dailyCount)%dailyCount;
 }
 function dailyRows(day) {
   const rows=levels[dailyLevel(day)][1];
-  const cycle=Math.floor(dailyIndex(day)/levels.length);
+  const cycle=Math.floor(dailyIndex(day)/dailyCount);
   const transform=((cycle%8)+8)%8;
   let grid=rows.map(row=>[...row]);
   if(transform>=4) grid=grid.map(row=>row.reverse());

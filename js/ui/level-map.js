@@ -63,8 +63,8 @@ function coastalMap(nextIndex) {
     const stops=chapter.levels.map((level,j)=>({
       level,
       i:firstLevel+j,
-      x:stopsX[j],
-      y:7+j*9.5
+      x:chapter.levels.length===1?50:stopsX[j],
+      y:chapter.levels.length===1?50:7+j*9.5
     }));
     const points=[{x:50,y:0},...stops,{x:50,y:100}];
     const line=points.slice(1).reduce((path,{x,y},i)=>{
@@ -75,9 +75,9 @@ function coastalMap(nextIndex) {
       <header class="coast-region-head">
         <h2 id="coast-chapter-${chapterIndex}" tabindex="-1">${chapter.title}</h2>
         <p>${chapter.name} · ${chapter.description}</p>
-        <p>${formatTime(levelTimeLimit(firstLevel))}–${formatTime(levelTimeLimit(firstLevel+stops.length-1))} per level</p>
+        <p>${formatTime(levelTimeLimit(firstLevel))}${stops.length>1?"–"+formatTime(levelTimeLimit(firstLevel+stops.length-1)):""} per level</p>
       </header>
-      <div class="coast-stops">
+      <div class="coast-stops" style="height:${Math.max(165,82*stops.length)}px">
         <svg class="coast-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="coast-line-shadow" d="${line}"></path>
           <path class="coast-line-trail" d="${line}"></path>

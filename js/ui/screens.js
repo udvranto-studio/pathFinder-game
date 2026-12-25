@@ -75,7 +75,7 @@ function show(next) {
     const bestTime=store.bestTimes[dailyDate||levelIndex];
     const stars=(dailyDate?store.daily[dailyDate]:store.stars[levelIndex])||0;
     const badge=dailyDate?dailyDate:"Level "+(levelIndex+1)+" · "+levelInfo[levelIndex].chapter.name;
-    main.innerHTML=`<section class="game game-layout">
+    main.innerHTML=`<section class="game game-layout${puzzle.keyCell>=0?" key-level":""}">
       <header class="game-head">
         <button class="back" data-go="levels" aria-label="Back to levels">‹</button>
         <div class="level-heading">
@@ -108,7 +108,18 @@ function show(next) {
             <span class="sr-only">Checkpoints collected</span>
             <strong><span id="collected">0</span>/${puzzle.checkpoints.length}</strong>
           </div>
+          ${puzzle.keyCell>=0?`<div class="stat-chip">
+            <span class="gold-key" aria-hidden="true"></span>
+            <span class="sr-only">Keys collected</span>
+            <strong><span id="key-count">0</span>/1</strong>
+          </div>`:""}
         </div>
+        ${puzzle.keyCell>=0?`<section class="key-guide">
+          <div><h2>Key &amp; Lock</h2><p id="gate-status" role="status"></p></div>
+          <div class="gate-demo" aria-hidden="true">
+            <span>${gateArt()}Locked</span>→<span>${gateArt(true)}Unlocked</span>
+          </div>
+        </section>`:""}
         <div class="game-meta">
           <span>Personal Best<strong class="rating" aria-label="${stars} of 3 stars">${starText(stars)}</strong></span>
           <span>Best Time<strong>${bestTime===undefined?"—":formatTime(bestTime)}</strong></span>

@@ -12,6 +12,11 @@ function start(i,day=null) {
   playEffect("start");
 }
 
+// The route is the inventory, so undo and restart automatically restore the lock.
+function lockedGate(i) {
+  return puzzle.tiles[i]==="G" && !route.includes(puzzle.keyCell);
+}
+
 function lockedFinish(i) {
   return i===puzzle.end && puzzle.checkpoints.some(cell=>!route.includes(cell));
 }
@@ -20,7 +25,7 @@ function reject(text,cell) {
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
   const tile=board.querySelector('[data-i="'+cell+'"]');
-  if(tile && (tile.classList.contains("block") || lockedFinish(cell))) {
+  if(tile && (tile.classList.contains("block") || lockedGate(cell) || lockedFinish(cell))) {
     flashBlockedCell(tile);
     board.querySelector('.cell[tabindex="0"]').focus({preventScroll:true});
   } else {
@@ -42,6 +47,7 @@ function move(i) {
   if(i===last) return;
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
   if(puzzle.tiles[i]==="#") return reject("That tile is blocked. Try another direction.",i);
+  if(lockedGate(i)) return reject("Collect the golden key to open this gate.",i);
   if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
   if(lockedFinish(i)) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
   route.push(i); hint=-1;
@@ -54,7 +60,7 @@ function move(i) {
     setTimeout(()=>{if(screen==="finishing") complete();},320);
     return;
   }
-  const collected=puzzle.tiles[i]==="C";
+  const collected=puzzle.tiles[i]==="C" || i===puzzle.keyCell;
   playEffect(collected?"checkpoint":"step");
   refresh();
 }

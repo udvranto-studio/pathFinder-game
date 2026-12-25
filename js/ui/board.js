@@ -7,17 +7,21 @@ function finishMarker() {
     <span class="finish-pole"><span class="finish-flag"></span></span>
   </span>`;
 }
+function gateArt(open=false) {
+  return `<span aria-hidden="true" class="wood-gate${open?" open":""}"><i></i><i></i><b></b></span>`;
+}
+
 function boardMarkup(board) {
-  const kinds={S:"start",D:"target",C:"checkpoint","#":"block"};
+  const kinds={K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():"")+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
@@ -31,6 +35,12 @@ function paint(boardNode,board,steps,nextHint=-1) {
   cells[board.end].classList.toggle("finish-ready",ready);
   cells[board.end].setAttribute("aria-disabled",String(!ready));
   cells.forEach((el,i)=>{
+    if(board.tiles[i]==="G") {
+      const open=visited.has(board.keyCell);
+      el.querySelector(".wood-gate").classList.toggle("open",open);
+      el.setAttribute("aria-disabled",String(!open));
+      el.setAttribute("aria-label",(open?"Open":"Locked")+" gate, row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
+    }
     el.classList.toggle("path",visited.has(i));
     el.classList.toggle("hinted",i===nextHint);
     if(board.tiles[i]!=="#") {
@@ -108,6 +118,12 @@ function refresh() {
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
   renderCollected();
+  if(puzzle.keyCell>=0) {
+    const open=route.includes(puzzle.keyCell);
+    document.querySelector("#key-count").textContent=open?"1":"0";
+    document.querySelector(".key-guide").classList.toggle("unlocked",open);
+    document.querySelector("#gate-status").textContent=open?"Gate open. Follow the path through.":"Collect the key to open the gate.";
+  }
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";
   updateStatus(left?instruction+" "+left+(store.character==="penguin"?" fish left.":left===1?" checkpoint left.":" checkpoints left."):instruction,false,true);
 }
