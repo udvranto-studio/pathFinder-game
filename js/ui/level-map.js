@@ -57,14 +57,15 @@ function menuActions() {
 }
 
 function coastalMap(nextIndex) {
-  const stopsX=[34, 64, 73, 53, 27, 36, 65, 73, 55, 33];
+  const bends=[34,64,73,53,27,36,65,73,55,33,28,51,72,62];
   return chapters.map((chapter,chapterIndex)=>{
     const firstLevel=levelInfo.findIndex(info=>info.chapterIndex===chapterIndex);
+    const spacing=82, height=116+spacing*(chapter.levels.length-1);
     const stops=chapter.levels.map((level,j)=>({
       level,
       i:firstLevel+j,
-      x:chapter.levels.length===1?50:stopsX[j],
-      y:chapter.levels.length===1?50:7+j*9.5
+      x:chapter.levels.length===1?50:bends[j%bends.length],
+      y:100*(58+j*spacing)/height
     }));
     const points=[{x:50,y:0},...stops,{x:50,y:100}];
     const line=points.slice(1).reduce((path,{x,y},i)=>{
@@ -77,7 +78,7 @@ function coastalMap(nextIndex) {
         <p>${chapter.name} · ${chapter.description}</p>
         <p>${formatTime(levelTimeLimit(firstLevel))}${stops.length>1?"–"+formatTime(levelTimeLimit(firstLevel+stops.length-1)):""} per level</p>
       </header>
-      <div class="coast-stops" style="height:${Math.max(165,82*stops.length)}px">
+      <div class="coast-stops" style="height:${height}px">
         <svg class="coast-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="coast-line-shadow" d="${line}"></path>
           <path class="coast-line-trail" d="${line}"></path>

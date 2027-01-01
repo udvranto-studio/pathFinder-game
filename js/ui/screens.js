@@ -146,7 +146,7 @@ function show(next) {
       </aside>
     </section>`;
     refresh();
-    if(levelIndex===50) updateStatus("Enter a diamond portal to jump to its twin. Start a new drag at the exit.");
+    if(!dailyDate && levelInfo[levelIndex].chapter===mysticPassage && levelInfo[levelIndex].step===0) updateStatus("Enter a diamond portal to jump to its twin. Start a new drag at the exit.");
     beginTimer();
   }
   if(next==="timeout") {
