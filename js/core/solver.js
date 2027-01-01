@@ -2,7 +2,7 @@
 
 function boardData(rows) {
   const tiles = rows.join("");
-  return {n:rows.length,tiles,keyCell:tiles.indexOf("K"),start:tiles.indexOf("S"),end:tiles.indexOf("D"),
+  return {n:rows.length,tiles,links:portalLinks(tiles),keyCell:tiles.indexOf("K"),start:tiles.indexOf("S"),end:tiles.indexOf("D"),
     checkpoints:[...tiles].flatMap((tile,i)=>tile==="C" || tile==="L" ? [i] : [])};
 }
 // The trap bridge closes as the gate opens. Undo derives both from the route.
