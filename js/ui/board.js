@@ -146,6 +146,10 @@ function refresh() {
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
   renderCollected();
+  for(const symbol of ["P","O"]) {
+    const indicator=main.querySelector("#pair-"+symbol);
+    if(indicator) indicator.textContent=route.includes(puzzle.tiles.indexOf(symbol))?"Used":"Available";
+  }
   if(puzzle.keyCell>=0) {
     const open=route.includes(puzzle.keyCell);
     document.querySelector("#key-count").textContent=open?"1":"0";
@@ -154,7 +158,7 @@ function refresh() {
     guide.classList.toggle("unlocked",open);
     guide.dataset.mode=mode;
     const [heading,before,after]=keyGuides[mode];
-    guide.querySelector("h2").textContent=heading;
+    if(!puzzle.links.size) guide.querySelector("h2").textContent=heading;
     document.querySelector("#gate-status").textContent=open?after:before;
   }
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";

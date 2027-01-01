@@ -32,8 +32,8 @@ function loadGame(saved = {}) {
 test("campaign boards, hints and progression",()=>{
   const run=loadGame();
   const game=run("({chapters,levels,store,campaignRows,boardData,solution,neighbors,levelTimeLimit,unlocked,campaignIndex,campaignStats})");
-  assert.equal(game.chapters.length,5);
-  assert.equal(game.levels.length,50);
+  assert.equal(game.chapters.length,6);
+  assert.equal(game.levels.length,60);
   for(const [i,[name,rows]] of game.levels.entries()) {
     assert.equal(game.campaignIndex(),i);
     assert.ok(game.unlocked(i));
@@ -44,13 +44,14 @@ test("campaign boards, hints and progression",()=>{
     assert.equal(route.at(-1),board.end);
     assert.equal(new Set(route).size,route.length);
     assert.ok(board.checkpoints.every(n=>route.includes(n)));
-    assert.ok(route.every((n,k)=>board.tiles[n]!=="#" && (!k||game.neighbors(route[k-1],board.n).includes(n))));
-    assert.equal(game.solution(board,route.slice(0,2))[0],route[1]);
-    assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270,300][Math.floor(i/10)]+i%10*[5,6,10,0,5][Math.floor(i/10)]));
+    assert.ok(route.every((n,k)=>board.tiles[n]!=="#" && (!k||board.links.get(route[k-1])===n||game.neighbors(route[k-1],board.n).includes(n))));
+    const prefix=route.slice(0,board.links.has(route[1])?3:2);
+    assert.equal(game.solution(board,prefix)[0],prefix.at(-1));
+    assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270,300,270][Math.floor(i/10)]+i%10*[5,6,10,0,5,10][Math.floor(i/10)]));
     game.store.stars[i]=3;
   }
-  assert.equal(game.campaignStats().stars,150);
-  assert.equal(game.campaignIndex(),49);
+  assert.equal(game.campaignStats().stars,180);
+  assert.equal(game.campaignIndex(),59);
 });
 
 test("existing progress, settings, unlocks and scoring",()=>{
@@ -67,7 +68,7 @@ test("existing progress, settings, unlocks and scoring",()=>{
 test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge timing",()=>{
   const run=loadGame();
   const {levels,boardData,solution,neighbors}=run("({levels,boardData,solution,neighbors})");
-  for(const [name,rows,mode] of levels.slice(30)) {
+  for(const [name,rows,mode] of levels.slice(30,50)) {
     const board=boardData(rows), {tiles,start,n,keyCell}=board;
     assert.ok(rows.every(row=>row.length===n),name);
     const path=solution(board,[start]);
@@ -97,7 +98,7 @@ test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge ti
   }
 });
 
-test("play all twenty key puzzles with hints, undo the key and advance to the finale",()=>{
+test("play all twenty key puzzles with hints, undo the key and advance to Mystic Passage",()=>{
   const run=loadGame({stars:{29:3}});
   run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}");
   for(let i=30;i<50;i++) {
@@ -116,7 +117,7 @@ test("play all twenty key puzzles with hints, undo the key and advance to the fi
       run("move("+step+")");
     }
     assert.ok(run('screen==="complete" && store.stars[levelIndex]===3'));
-    assert.equal(run('main.innerHTML.includes("Next Level")'),i<49);
+    assert.equal(run('main.innerHTML.includes("Next Level")'),true);
   }
 });
 
@@ -141,7 +142,7 @@ test("each drawbridge spans its path and the new routes grow in length",()=>{
   const run=loadGame();
   const {levels,boardData,solution,neighbors,boardMarkup}=run("({levels,boardData,solution,neighbors,boardMarkup})");
   let moves=0;
-  for(const [name,rows] of levels.slice(39)) {
+  for(const [name,rows] of levels.slice(39,50)) {
     const board=boardData(rows), {tiles,n,start}=board;
     const span=tiles.indexOf("T");
     const exits=neighbors(span,n).filter(i=>tiles[i]!=="#");

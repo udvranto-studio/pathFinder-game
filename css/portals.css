@@ -46,3 +46,15 @@
 @keyframes swirl { 50% { transform:rotate(180deg) scale(.92); } to { transform:rotate(360deg); } }
 @keyframes shimmer { 50% { filter:brightness(1.16) drop-shadow(0 0 6px var(--aura)); } }
 @keyframes burst { from { transform:scale(.52); } to { transform:scale(1.5); opacity:0; } }
+.portal-guide {
+  display:block; background:linear-gradient(120deg,#392965,#151c40); border-color:#8572ba;
+}
+.portal-guide .pairs { display:flex; gap:8px; margin-top:6px; font-size:.8rem; color:#ead0ff; }
+.pairs span+span { color:#ffce8f; }
+.pairs b { color:white; }
+@media(max-width:760px) {
+  .game-layout:has(.portal-guide) {
+    grid-template-areas:"heading" "notice" "time" "stats" "stage" "buttons" "guide" "records" "pieces";
+  }
+  .portal-guide h2 { font-size:.94rem; }
+}
