@@ -10,44 +10,65 @@
   background:radial-gradient(ellipse at 55% 65%,#567ee0,#4f3296 43%,#171541 78%);
   border-color:#9173d5;
 }
-.portal { --light:#f5dfff; --aura:#be73ff; --energy:#7c1cff; --depth:#240846; }
-.portal.amber { --light:#fff9bc; --aura:#ffb341; --energy:#ef5100; --depth:#591608; }
+.portal { --light:#fff1ff; --aura:#e478ff; --energy:#9514fa; --abyss:#300953; }
+.portal.amber { --light:#fffad6; --aura:#ffbe46; --energy:#ff640a; --abyss:#651908; }
 .board .portal:not(.path), .board .portal.casting {
-  background:radial-gradient(circle,var(--energy),var(--depth) 69%);
+  background:linear-gradient(160deg,var(--energy) -42%,var(--abyss) 35% 92%,#180c20);
 }
 .rift {
   position:absolute; inset:0; pointer-events:none; color:var(--light);
-  filter:drop-shadow(0 0 3px var(--aura));
+  border-radius:inherit; box-shadow:inset 0 1px 2px var(--aura),inset 0 -2px 3px #15042799;
+  filter:drop-shadow(0 0 2px var(--energy));
 }
 .rift::before,.rift::after {
-  content:""; position:absolute; inset:8%; border-radius:50%;
-  background:conic-gradient(#fff7b8,#e79321 14%,#fff7be 23%,#b2550a 38%,#ffd559,#fff6c1 61%,#c16c11 73%,#ffe768,#fff7b8);
-  box-shadow:0 2px 1px #612704,inset 0 0 1px #fff;
+  content:""; position:absolute; inset:5%; border-radius:50%;
+  background:conic-gradient(#fff1a3,#d17711 12%,#fff6a9 23%,#c86708 38%,#ffcd4d,#fff9c9 64%,#de8117 75%,#fff7bf 86%,#fff1a3);
+  box-shadow:0 1px 1px #6d3009,inset 0 0 1px #fff;
 }
 .rift::after {
-  inset:14%;
-  background:radial-gradient(circle,var(--depth) 10%,var(--energy) 50%,var(--aura) 75%);
-  box-shadow:inset 0 0 5px 2px var(--depth);
+  inset:8.5%;
+  background:radial-gradient(circle,#fff 0%,var(--aura) 12%,var(--energy) 39%,var(--abyss) 72%);
+  box-shadow:inset 0 0 4px #180325,0 0 1px #743902;
 }
 .rift svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; overflow:visible; }
-.vortex,.motes { transform-origin:50% 50%; }
-.vortex { filter:drop-shadow(0 0 3px currentColor); }
-.portal.path:not(.casting) .rift { opacity:.46; filter:grayscale(.7); }
+.crest { stroke:#a04a05; stroke-width:1.8; stroke-linejoin:round; paint-order:stroke; }
+.crest path+path { stroke:none; }
+.vortex,.motes { transform-origin:50% 50%; filter:drop-shadow(0 0 1px var(--light)) drop-shadow(0 0 3px var(--aura)); }
+.portal.path:not(.casting) .rift { opacity:.46; filter:grayscale(.7); box-shadow:none; }
 .portal.path:not(.casting) :is(.motes,.vortex) { display:none; }
 .contrast .board .portal { outline:2px solid white; }
 .board .portal.hinted { outline:3px solid #ffea54; outline-offset:-2px; }
 @media (prefers-reduced-motion:no-preference) {
-  .portal:not(.path) .vortex { animation:swirl 4s linear infinite; }
-  .portal:not(.path) .motes { animation:swirl 7s linear infinite reverse; }
-  .portal:not(.path) .rift::before { animation:swirl 9s linear infinite; }
-  .portal:not(.path) .rift { animation:shimmer 3s ease-in-out infinite; }
-  .portal.casting .rift { filter:brightness(1.45) drop-shadow(0 0 7px var(--aura)); }
-  .portal.casting .motes { animation:burst .32s ease-out both; }
-  .portal.casting .rift::before { animation:burst .32s ease-out both; }
+  .portal:not(.path,.casting) .vortex { animation:swirl 4s linear infinite; }
+  .portal:not(.path,.casting) .motes { animation:swirl 11s linear infinite reverse; }
+  .portal:not(.path,.casting) .rift::before { animation:portal-reflection 9s linear infinite; }
+  .portal:not(.path,.casting) .rift { animation:shimmer 3s ease-in-out infinite; }
+  .portal.casting .rift {
+    filter:brightness(1.25) drop-shadow(0 0 6px var(--aura));
+    box-shadow:inset 0 0 0 2px #ffdf60,0 0 7px #ffbf32;
+  }
+  .portal.casting .vortex { animation:portal-sink 275ms ease-in both; }
+  .portal.casting .motes { animation:portal-burst 275ms ease-out both; }
+  .portal.emerging .vortex { animation:portal-sink 325ms ease-out reverse both; }
+  .portal.emerging .motes { animation:portal-rise 325ms ease-out both; }
+  .emerging .portal-flare {
+    position:absolute; inset:-80% 8% 25%; z-index:1;
+    background:linear-gradient(transparent,var(--aura)),repeating-linear-gradient(90deg,transparent 0 21%,var(--light) 23%,transparent 25%);
+    mask-image:radial-gradient(ellipse at bottom,black 25%,transparent 73%);
+    animation:portal-beam 325ms ease-out both;
+  }
+  .emerging .portal-flare::after {
+    content:""; position:absolute; bottom:-11%; width:100%; aspect-ratio:1; border-radius:50%;
+    border:2px solid var(--light); animation:portal-burst 325ms ease-out both;
+  }
 }
-@keyframes swirl { 50% { transform:rotate(180deg) scale(.92); } to { transform:rotate(360deg); } }
-@keyframes shimmer { 50% { filter:brightness(1.16) drop-shadow(0 0 6px var(--aura)); } }
-@keyframes burst { from { transform:scale(.52); } to { transform:scale(1.5); opacity:0; } }
+@keyframes swirl { 50% { transform:rotate(180deg) scale(.94); } to { transform:rotate(360deg); } }
+@keyframes portal-reflection { to { transform:rotate(360deg); } }
+@keyframes shimmer { 50% { filter:brightness(1.12) drop-shadow(0 0 4px var(--aura)); } }
+@keyframes portal-sink { to { transform:rotate(120deg) scale(.35); opacity:.3; } }
+@keyframes portal-burst { from { transform:scale(.52); } to { transform:scale(1.5); opacity:0; } }
+@keyframes portal-rise { from { transform:scale(.6); } 60% { opacity:1; } to { transform:translateY(-85%) scale(1.25); opacity:0; } }
+@keyframes portal-beam { from { transform:translateY(30%); } 45% { opacity:.95; } to { opacity:0; } }
 .portal-guide {
   display:block; background:linear-gradient(120deg,#392965,#151c40); border-color:#8572ba;
 }
