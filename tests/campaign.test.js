@@ -147,7 +147,7 @@ test("Tidal Bridges preserves real progress and archives only old chapter scores
   assert.ok(run("unlocked(41)"));
 });
 
-test("each drawbridge spans its path and the new routes grow in length",()=>{
+test("each marked tile spans its path and the new routes grow in length",()=>{
   const run=loadGame();
   const {levels,boardData,solution,neighbors,boardMarkup}=run("({levels,boardData,solution,neighbors,boardMarkup})");
   let moves=0;
@@ -158,8 +158,9 @@ test("each drawbridge spans its path and the new routes grow in length",()=>{
     assert.equal(exits.length,2,name);
     assert.equal(exits[0]+exits[1],2*span,name);
     const markup=boardMarkup(board);
-    assert.ok(markup.includes("drawbridge"),name);
-    assert.equal(markup.includes("drawbridge vertical"),Math.abs(span-exits[0])===n,name);
+    assert.match(markup,/class="corner-posts" aria-hidden="true">(<i><\/i>){4}<\/span>/,name);
+    assert.ok(markup.includes("obstacle-surface block") && markup.includes("Marked tile, walkable"),name);
+    assert.doesNotMatch(markup,/drawbridge|class="deck"/);
     const path=solution(board,[start]);
     assert.ok(path.length-1>moves,name);
     moves=path.length-1;

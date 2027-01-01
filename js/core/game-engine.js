@@ -24,7 +24,7 @@ function lockedFinish(i) {
 function reject(text,cell) {
   if(lockedGate(cell)) {
     if(puzzle.tiles[cell]==="L") text="Find the key to unlock this checkpoint.";
-    if(puzzle.tiles[cell]==="T") text="The bridge closed. Undo past the key to reopen it.";
+    if(puzzle.tiles[cell]==="T") text="This tile is blocked. Undo past the key to reopen it.";
   }
   const board=main.querySelector(".board");
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
