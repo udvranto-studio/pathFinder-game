@@ -108,7 +108,7 @@
 .obstacle-surface {
   position:absolute; inset:0; z-index:2;
   display:grid; place-items:center;
-  border-radius:inherit; overflow:clip; pointer-events:none;
+  border-radius:inherit; overflow:clip; clip-path:inset(0); pointer-events:none;
   opacity:0;
 }
 .obstacle-surface .mark { transform:translateY(110%); }

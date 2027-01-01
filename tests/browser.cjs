@@ -3,6 +3,60 @@ const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
 const {pathToFileURL}=require("node:url");
 
+// Exercise both board sizes and every portal puzzle with a marked tile.
+async function checkObstacles(page) {
+  const run=source=>page.evaluate(source);
+  for(const kit of await run("Object.keys(kits)")) {
+    for(const level of [40,41,50,60,67,68,70]) {
+      const label=kit+" level "+level;
+      const states=await page.evaluate(({kit,level})=>{
+        store.character=kit;
+        document.documentElement.classList.toggle("contrast",level===50);
+        start(level-1);
+        const tile=main.querySelector(".marked"), surface=tile.querySelector(".obstacle-surface");
+        const posts=[...tile.querySelectorAll(".corner-posts i")];
+        const wall=main.querySelector(".cell.block"), normal=main.querySelector('.cell:not(.block,.marked,.path,.target,.checkpoint,.gate-tile,.key-tile,.portal)');
+        const rect=tile.getBoundingClientRect(), size=normal.getBoundingClientRect();
+        const equal=(a,b,keys)=>keys.every(k=>getComputedStyle(a)[k]===getComputedStyle(b)[k]);
+        const open=()=>tile.ariaDisabled==="false" && tile.ariaLabel.includes("Marked tile, walkable") &&
+          getComputedStyle(surface).opacity==="0" && getComputedStyle(posts[0].parentElement).opacity==="1" &&
+          !main.querySelector(".gate-tile .open");
+        const initial=open() && Math.abs(rect.width-size.width)<1 && Math.abs(rect.height-size.height)<1 &&
+          posts.length===4 && posts.every((post,i)=>{
+            const r=post.getBoundingClientRect(), x=(r.x-rect.x)/rect.width, y=(r.y-rect.y)/rect.height;
+            return r.width>=.07*rect.width && r.width<=.1*rect.width &&
+              (i%2 ? x>.75 && x<.9 : x>.05 && x<.15) && (i<2 ? y>.05 && y<.15 : y>.75 && y<.9);
+          });
+        const path=solution(puzzle,route);
+        for(let j=1;j<path.length && !route.includes(puzzle.keyCell);j++) {
+          move(path[j]);
+          if(puzzle.links.has(path[j])) j++;
+        }
+        const atKey=route.join(), art=surface.querySelector(".mark"), reference=wall.querySelector(".mark");
+        const active=tile.ariaDisabled==="true" && tile.ariaLabel.includes(currentKit().items[1]) &&
+          tile.classList.contains("path") && main.querySelector(".gate-tile .open")!==null &&
+          getComputedStyle(surface).opacity==="1" && getComputedStyle(art).transform==="none" &&
+          getComputedStyle(posts[0].parentElement).opacity==="0" &&
+          equal(art,reference,["backgroundImage","backgroundSize","backgroundPosition","filter"]) &&
+          Math.abs(art.getBoundingClientRect().width-reference.getBoundingClientRect().width)<1 &&
+          equal(surface,wall,["backgroundColor"]) &&
+          Number(getComputedStyle(surface).zIndex)>Number(getComputedStyle(main.querySelector(".segment")).zIndex) &&
+          tile.getAnimations({subtree:true}).length===0;
+        move(solution(puzzle,route)[1]);
+        undoStep();
+        const retained=tile.ariaDisabled==="true" && route.join()===atKey;
+        undoStep();
+        const reopened=open() && tile.classList.contains("path");
+        move(puzzle.keyCell);
+        resetRoute();
+        return {initial,active,retained,reopened,reset:open() && !tile.classList.contains("path")};
+      },{kit,level});
+      assert.deepEqual(states,{initial:true,active:true,retained:true,reopened:true,reset:true},label);
+    }
+  }
+  await run('document.documentElement.classList.remove("contrast")');
+}
+
 async function check(browser,mobile) {
   const page=await browser.newPage({
     viewport:mobile?{width:360,height:780}:{width:1366,height:900},
@@ -58,18 +112,40 @@ async function check(browser,mobile) {
     for(const i of trail.slice(1,trail.indexOf(puzzle.keyCell))) move(i)`);
   assert.ok(await run('!!main.querySelector(".checkpoint.path")'));
   await run("move(puzzle.keyCell)");
-  assert.ok(await run(`main.querySelector(".bridge").ariaDisabled==="true" &&
+  assert.ok(await run(`main.querySelector(".marked").ariaDisabled==="true" &&
     main.querySelector(".key-tile.path") && !!main.querySelector(".wood-gate.open")`));
   await page.waitForFunction('getComputedStyle(main.querySelector(".key-tile .mark")).opacity==="0"');
-  await page.waitForFunction('getComputedStyle(main.querySelector(".deck i")).transform.startsWith("matrix3d")');
+  const raised='getComputedStyle(main.querySelector(".marked .mark")).transform==="none"';
+  await page.waitForFunction(raised);
+  await page.locator(".marked").hover();
+  assert.ok(await run('!main.querySelector(".blocked-cross")'));
+  if(mobile) await page.tap(".marked",{force:true});
+  else await page.click(".marked",{force:true});
+  assert.ok(await run('!!main.querySelector(".marked .blocked-cross") && document.activeElement===main.querySelector(".avatar").parentElement'));
+  await page.click("#hint");
+  assert.ok(await run(raised+' && !main.querySelector(".marked .mark").getAnimations().length'));
   await page.click("#undo");
-  assert.ok(await run('main.querySelector(".bridge").ariaDisabled==="false"'));
+  assert.ok(await run('main.querySelector(".marked").ariaDisabled==="false"'));
+  await page.waitForFunction('getComputedStyle(main.querySelector(".corner-posts")).opacity==="1"');
+  await run("move(puzzle.keyCell)");
+  await page.waitForFunction('main.querySelector(".marked .mark").getAnimations().some(a=>a.currentTime>130)');
+  await page.keyboard.press("Backspace");
+  await run("move(puzzle.keyCell)");
+  await page.waitForFunction(raised);
   await page.click("#undo-all");
   assert.ok(await run("route.length===1 && remainingTime()<levelTimeLimitMs"));
-  await run("move(solution(puzzle,route)[1])");
+  await run(`for(const i of solution(puzzle,route).slice(1)) { move(i); if(i===puzzle.keyCell) break; }`);
   await page.click("#restart");
-  assert.ok(await run("route.length===1 && hint===-1"));
+  await page.waitForFunction('getComputedStyle(main.querySelector(".corner-posts")).opacity==="1"');
+  assert.ok(await run('route.length===1 && hint===-1 && main.querySelector(".marked").ariaDisabled==="false"'));
   await page.emulateMedia({reducedMotion:"reduce"});
+  // An early key also blocks an unvisited tile. Retrace using the keyboard.
+  const back=await run(`start(51); move(puzzle.keyCell);
+    const delta=puzzle.start-puzzle.keyCell;
+    delta===1?"ArrowRight":delta===-1?"ArrowLeft":delta>0?"ArrowDown":"ArrowUp"`);
+  assert.ok(await run(`!!main.querySelector('.marked:not(.path)[aria-disabled="true"]')`));
+  await page.keyboard.press(back);
+  assert.ok(await run('route.length===1 && main.querySelector(".marked").ariaDisabled==="false"'));
   for(const index of [39,49,59,68]) {
     await run(`for(let i=0;i<${index};i++) store.stars[i]=3;
       start(${index})`);
@@ -158,6 +234,7 @@ async function check(browser,mobile) {
     await page.click("#undo-all");
     assert.ok(await run("route.length===1 && !main.querySelector('.portal.path')"));
   }
+  await checkObstacles(page);
   const times=await run(`levels.slice(50).map(([,rows])=>{
     const b=boardData(rows), t=performance.now();
     solution(b,[b.start]);
