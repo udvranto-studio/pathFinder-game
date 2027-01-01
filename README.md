@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/CAMPAIGN-30_LEVELS-0e6970?style=for-the-badge&labelColor=062c36" alt="30 Campaign Levels" />
+  <img src="https://img.shields.io/badge/CAMPAIGN-60_LEVELS-0e6970?style=for-the-badge&labelColor=062c36" alt="60 Campaign Levels" />
   <img src="https://img.shields.io/badge/CHAPTERS-3_BIOMES-138078?style=for-the-badge&labelColor=062c36" alt="3 Chapters" />
   <img src="https://img.shields.io/badge/DAILY_PUZZLE-8x_SYMMETRY-e47a57?style=for-the-badge&labelColor=062c36" alt="Daily Puzzle" />
   <img src="https://img.shields.io/badge/AUDIO-WEB_AUDIO_SYNTH-bf6a22?style=for-the-badge&labelColor=062c36" alt="Web Audio Synth" />
@@ -63,7 +63,7 @@
 
 ## 💎 Isometric Tile Codex & Star Mastery
 
-Every board is composed of five distinct tile types and evaluated by a built-in **BFS Shortest-Route Solver** to award up to **3 Stars (`★★★`)** per puzzle (**90 ★** total across the campaign).
+Each board uses a built-in **BFS Shortest-Route Solver** to award up to **3 Stars (`★★★`)** per puzzle (**180 ★** total across the campaign).
 
 <div align="center">
   <img src="assets/tile-codex-3d.svg" alt="PathFinder Isometric Tile Codex and 3-Star Mastery System" width="100%" />
@@ -75,7 +75,7 @@ Every board is composed of five distinct tile types and evaluated by a built-in 
 
 ## 🗺️ Campaign World Map & Daily Challenge
 
-Journey across **3 escalating coastal chapters** (**30 handcrafted puzzles**) — from compact `4×4` warm-up beaches to dense `6×6` multi-checkpoint labyrinths — or test your routing instincts on a fresh **Daily Puzzle**.
+Journey across **6 coastal chapters** (**60 handcrafted puzzles**) — from compact `4×4` warm-up beaches to `8×8` puzzles with paired portals — or test your routing instincts on a fresh **Daily Puzzle**.
 
 <div align="center">
   <img src="assets/chapters-diorama.jpg" alt="PathFinder 3D Campaign Chapters Diorama — Easy, Medium, and Hard Islands" width="100%" />
@@ -119,6 +119,9 @@ Journey across **3 escalating coastal chapters** (**30 handcrafted puzzles**) �
       <td align="center"><code>4 – 7 ◆</code></td>
       <td align="center"><code>03:00 – 04:30</code></td>
     </tr>
+    <tr><td>04 · Expert<br />The Lost Gates</td><td>Keys, gates and sealed checkpoints</td><td>31–40</td><td>6×6–7×7</td><td>4–7</td><td>04:30</td></tr>
+    <tr><td>05 · Master<br />Tidal Bridges</td><td>Wooden drawbridges rise when you collect the key</td><td>41–50</td><td>7×7–8×8</td><td>7–10</td><td>05:00–05:45</td></tr>
+    <tr><td>06 · Legendary<br />Mystic Passage</td><td>Match diamonds or stars to teleport once per pair</td><td>51–60</td><td>7×7–8×8</td><td>4–10</td><td>04:30–06:00</td></tr>
   </tbody>
 </table>
 
@@ -127,7 +130,7 @@ Journey across **3 escalating coastal chapters** (**30 handcrafted puzzles**) �
 > Every calendar day unlocks a deterministic puzzle (`dailyLevel`) rotated and mirrored across **8 dihedral board symmetries** (`dailyRows`). Complete today's challenge to keep your consecutive **Daily Streak** alive!
 
 <details>
-<summary><strong>📖 Expand Full 30-Level Campaign Codex (Exact Grids, Checkpoints, Optimal Moves &amp; Timers)</strong></summary>
+<summary><strong>📖 Explore the First 30 Levels (Exact Grids, Checkpoints, Optimal Moves &amp; Timers)</strong></summary>
 
 <br />
 
@@ -275,16 +278,21 @@ PathFinder uses plain JavaScript and CSS. Open `index.html` directly for offline
 | First Trails | 1–10 | [first-trails.js](js/levels/first-trails.js) |
 | Marked Routes | 11–20 | [marked-routes.js](js/levels/marked-routes.js) |
 | Deep Terrain | 21–30 | [deep-terrain.js](js/levels/deep-terrain.js) |
+| The Lost Gates | 31–40 | [lost-gates.js](js/levels/lost-gates.js) |
+| Tidal Bridges | 41–50 | [tidal-bridges.js](js/levels/tidal-bridges.js) |
+| Mystic Passage | 51–60 | [mystic-passage.js](js/levels/mystic-passage.js) |
 
-Each chapter defines the terrain, time in seconds, checkpoint targets and board rows. Keep existing levels in order because saved stars and best times use their indices. The daily puzzle also depends on the campaign order and length.
+Use exactly two `P` tiles for a purple diamond pair and two `O` tiles for an orange star pair. Give each endpoint its own cell. The solver expands one adjacent input at a time. A portal edge adds both cells to the visited mask, so the pair cannot trigger again. [Route helpers](js/core/portal.js) count that edge as one move and exclude the jump from the painted trail.
+
+Each chapter defines the terrain, time in seconds, checkpoint targets and board rows. Keep existing levels in order because saved stars and best times use their indices. Daily puzzles use only the first 30 levels and their original rotation.
 
 The scripts share classic browser bindings and load in the order declared in `index.html` using `defer`. This keeps direct file access working. Load chapter definitions before [level-manager.js](js/levels/level-manager.js) and keep `game.js` last.
 
-Run `node --test tests/campaign.test.js` from the repository root with Node 20 or newer. The tests load scripts in page order with a simulated DOM. Check rendering, audio and controls in a browser as well.
+Run `node --test tests/campaign.test.js` from the repository root with Node 20 or newer. The tests load scripts in page order with a simulated DOM. With Playwright and Chromium installed, run `node tests/browser.cjs` for offline desktop and emulated touch checks.
 
 ### 🧠 Under the Hood
 
-- **`BigInt` Bitmask BFS Solver (`solution`):** Encodes visited cells on up to `6×6` (`36`-cell) grids as single `BigInt` bitmasks paired with the current cell index (`mask * 64n + BigInt(next)`), guaranteeing exact shortest-path computation for `SHORTEST ROUTE`, `Hint`, and star ratings.
+- **`BigInt` Bitmask BFS Solver (`solution`):** Encodes visited cells on up to `8×8` (`64`-cell) grids as single `BigInt` bitmasks paired with the current cell index (`mask * BigInt(board.tiles.length) + BigInt(destination)`), guaranteeing exact shortest-path computation for `SHORTEST ROUTE`, `Hint`, and star ratings.
 - **Procedural Checkpoint Placement (`campaignRows`):** Dynamically enriches early/mid boards with strategically scored off-path diamond checkpoints verified solvable within bounded state search.
 - **Privacy & Browser Support:** Makes **zero network requests**, requires no account, and runs on any modern evergreen browser (Chrome, Edge, Firefox, or Safari) with JavaScript and `localStorage` enabled (play remains fully functional even if Web Audio or storage is restricted).
 

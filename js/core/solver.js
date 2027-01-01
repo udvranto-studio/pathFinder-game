@@ -47,7 +47,7 @@ function solution(board, prefix, maxStates=Infinity) {
     }
     for(const edge of edges[state.cell]) {
       if(state.visited&edge.bits) continue;
-      if(keyBit && keyBlocks(board.tiles[edge.entry],Boolean(state.visited&keyBit))) continue;
+      if(keyBlocks(board.tiles[edge.entry],Boolean(state.visited&keyBit))) continue;
       const mask=state.visited|edge.bits;
       const key=mask*stride+BigInt(edge.to);
       if(seen.has(key)) continue;

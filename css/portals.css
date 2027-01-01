@@ -4,6 +4,8 @@
 }
 .terrain-mystic {
   --sand-light:#d9d2ff; --sand-dark:#8985c1; --tile-edge:#494080;
+}
+.island-stage.terrain-mystic {
   --stratum-light:#876dd4; --stratum-mid:#43377a; --stratum-dark:#22194d;
   background:radial-gradient(ellipse at 55% 65%,#567ee0,#4f3296 43%,#171541 78%);
   border-color:#9173d5;
