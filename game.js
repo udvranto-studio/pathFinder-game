@@ -13,7 +13,7 @@ document.addEventListener("visibilitychange",()=>{
   if(document.hidden) stopMenuAmbient();
   else if(onMenu() && store.sound && audio?.state==="running") startMenuAmbient();
 });
-window.addEventListener("pagehide",()=>{pauseTimer(); stopMenuAmbient();});
+window.addEventListener("pagehide",()=>{cancelPortal(); pauseTimer(); stopMenuAmbient();});
 window.addEventListener("pageshow",event=>{
   if(event.persisted && screen==="game") start(levelIndex,dailyDate);
   if(onMenu()&&store.sound&&audio?.state==="running") startMenuAmbient();

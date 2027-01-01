@@ -1,6 +1,7 @@
 "use strict";
 
 function show(next) {
+  cancelPortal();
   clearCheckpointFlights();
   clearTimeout(noticeTimer);
   pendingNotice=null;

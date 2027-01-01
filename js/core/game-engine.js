@@ -39,14 +39,27 @@ function reject(text,cell) {
   playEffect("invalid");
 }
 function undoStep() {
-  if(route.length<=1) return;
-  route.pop();
+  if(route.length<=1 || portalFlight?.reverse) return;
+  cancelPortal();
+  const removed=route.splice(-lastStepSize(puzzle,route));
   hint=-1;
   refresh();
-  playEffect("undo");
+  if(removed.length===2) animatePortal(removed[1],removed[0],true);
+  else playEffect("undo");
+}
+
+function resetRoute() {
+  cancelPortal();
+  drag=null;
+  route=[puzzle.start];
+  hint=-1;
+  refresh();
+  playEffect("restart");
+  main.querySelector('.cell[tabindex="0"]').focus();
 }
 
 function move(i) {
+  if(portalFlight || screen!=="game") return;
   const last=route.at(-1);
   if(i===last) return;
   if(!neighbors(last,puzzle.n).includes(i)) return reject("Choose an adjacent tile. Diagonal moves are blocked.",i);
@@ -54,7 +67,13 @@ function move(i) {
   if(lockedGate(i)) return reject("Collect the golden key to open this gate.",i);
   if(route.includes(i)) return reject("You already visited that tile. Retrace your last step or use Undo.",i);
   if(lockedFinish(i)) return reject(`Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the ${currentKit().items[2].toLowerCase()}.`,i);
-  route.push(i); hint=-1;
+  const cells=stepCells(puzzle,i);
+  route.push(...cells); hint=-1;
+  if(cells.length===2) {
+    refresh();
+    animatePortal(...cells);
+    return;
+  }
   if(i===puzzle.end) return complete();
   if(i===puzzle.end) {
     if(remainingTime()<=0) return expireLevel();

@@ -63,14 +63,8 @@ document.addEventListener("click",event=>{
     undoStep();
     if(btn.disabled) document.querySelector('.cell[tabindex="0"]').focus();
   }
-  if(btn.id==="undo-all" && route.length>1) {
-    route=[puzzle.start]; hint=-1; refresh(); playEffect("restart");
-    document.querySelector('.cell[tabindex="0"]').focus();
-  }
-  if(btn.id==="restart") {
-    route=[puzzle.start]; hint=-1; refresh(); playEffect("restart"); document.querySelector('.cell[tabindex="0"]').focus();
-  }
-  if(btn.id==="hint") {
+  if(btn.id==="undo-all" || btn.id==="restart") resetRoute();
+  if(btn.id==="hint" && !portalFlight) {
     const path=solution(puzzle,route);
     hint=path?.[1]??-1; refresh();
     playEffect(path?"hint":"invalid");
@@ -79,6 +73,7 @@ document.addEventListener("click",event=>{
 });
 main.addEventListener("pointerdown",event=>{
   const cell=event.target.closest("[data-i]");
+  if(portalFlight && cell) {event.preventDefault(); return;}
   if(screen!=="game" || !cell || event.button!==0 || drag) return;
   prepareAudio();
   const board=cell.closest(".board");
@@ -100,7 +95,7 @@ main.addEventListener("pointerdown",event=>{
     reject("Start from the end of the route or tap an adjacent tile.",i);
     return;
   }
-  if(lockedFinish(i)) event.preventDefault();
+  if(lockedFinish(i) || puzzle.links.has(i)) event.preventDefault();
   if(i!==last) move(i);
   if(screen!=="game" || route.at(-1)!==i) return;
   board.setPointerCapture(event.pointerId);
@@ -124,6 +119,7 @@ for(const type of ["pointerup","pointercancel","lostpointercapture"]) {
 }
 // A pressed direction that starts retracing must not draw a new path at a bend.
 let reversingKey=null;
+const heldAfterJump=new Set();
 document.addEventListener("keydown",event=>{
   if(screen!=="game" || drag || event.defaultPrevented || event.isComposing ||
      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -136,13 +132,25 @@ document.addEventListener("keydown",event=>{
   if(key!=="backspace" && typeof delta!=="number") return;
   event.preventDefault();
   prepareAudio();
-  if(!event.repeat) reversingKey=null;
+  if(event.repeat && (portalFlight || heldAfterJump.has(key))) {
+    heldAfterJump.add(key);
+    return;
+  }
+  if(!event.repeat) {
+    heldAfterJump.delete(key);
+    reversingKey=null;
+  }
+  if(portalFlight && key!=="backspace") {
+    heldAfterJump.add(key);
+    return;
+  }
+  const previousLength=route.length;
   if(key==="backspace") {
     undoStep();
   } else {
     const next=last+delta;
     if(event.repeat && (puzzle.tiles[next]==="#" || lockedGate(next) || lockedFinish(next))) return;
-    if(next===route.at(-2)) {
+    if(lastStepSize(puzzle,route)===1 && next===route.at(-2)) {
       reversingKey=key;
       undoStep();
     } else if(event.repeat && reversingKey===key) {
@@ -153,6 +161,7 @@ document.addEventListener("keydown",event=>{
       reject("That direction is outside the grid.",last);
     }
   }
+  if(portalFlight || Math.abs(route.length-previousLength)===2) heldAfterJump.add(key);
   if(screen==="game") main.querySelector('.cell[tabindex="0"]').focus();
 });
 let lastHoveredBtn=null;
