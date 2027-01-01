@@ -22,24 +22,37 @@ function solution(board, prefix, maxStates=Infinity) {
   const visited = prefix.reduce((mask,i)=>mask|(1n<<BigInt(i)),0n);
   const required = board.checkpoints.reduce((mask,i)=>mask|(1n<<BigInt(i)),0n);
   const keyBit = board.keyCell>=0 ? 1n<<BigInt(board.keyCell) : 0n;
-  const queue = [{path:[last],visited}];
-  const seen = new Set();
-  for (let cursor=0; cursor<queue.length; cursor++) {
+  // Precompute one edge per input. Both portal bits travel together, so
+  // the visited mask also identifies every consumed pair.
+  const edges=[...board.tiles].map((_,cell)=>neighbors(cell,board.n)
+    .filter(i=>board.tiles[i]!=="#")
+    .map(entry=>{
+      const cells=stepCells(board,entry);
+      return {entry,cells,to:cells.at(-1),bits:cells.reduce((m,i)=>m|(1n<<BigInt(i)),0n)};
+    }));
+  const queue=[{cell:last,visited}];
+  const seen=new Set(), stride=BigInt(board.tiles.length);
+  for(let cursor=0;cursor<queue.length;cursor++) {
     if(queue.length>maxStates) return null;
-    const state=queue[cursor], cell=state.path.at(-1);
-    if (cell===board.end) {
-      if ((state.visited&required)===required) return state.path;
-      continue;
+    let state=queue[cursor];
+    if(state.cell===board.end) {
+      if((state.visited&required)!==required) continue;
+      const actions=[];
+      while(state.parent) {
+        actions.push(state.edge.cells);
+        state=state.parent;
+      }
+      // Keep the adjacent entrance first for hints and route playback.
+      return [last,...actions.reverse().flat()];
     }
-    for (const next of neighbors(cell,board.n)) {
-      const bit=1n<<BigInt(next);
-      if (board.tiles[next]==="#" || (state.visited&bit)) continue;
-      if (keyBit && keyBlocks(board.tiles[next],Boolean(state.visited&keyBit))) continue;
-      const mask=state.visited|bit;
-      const key=mask*64n+BigInt(next);
-      if (seen.has(key)) continue;
+    for(const edge of edges[state.cell]) {
+      if(state.visited&edge.bits) continue;
+      if(keyBit && keyBlocks(board.tiles[edge.entry],Boolean(state.visited&keyBit))) continue;
+      const mask=state.visited|edge.bits;
+      const key=mask*stride+BigInt(edge.to);
+      if(seen.has(key)) continue;
       seen.add(key);
-      queue.push({path:[...state.path,next],visited:mask});
+      queue.push({cell:edge.to,visited:mask,parent:state,edge});
     }
   }
   return null;

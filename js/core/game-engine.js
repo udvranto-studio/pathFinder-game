@@ -7,7 +7,7 @@ function start(i,day=null) {
   route=[puzzle.start];
   remainingMs=levelTimeLimitMs;
   timerStartedAt=0; hint=-1;
-  optimal=solution(puzzle,[puzzle.start]).length-1;
+  optimal=moveCount(puzzle,solution(puzzle,route));
   show("game");
   playEffect("start");
 }
@@ -77,7 +77,7 @@ function complete() {
   if(remainingTime()<=0) {expireLevel();return;}
   pauseTimer();
   const time=Math.max(0,levelTimeLimitMs-remainingMs);
-  const moves=route.length-1;
+  const moves=moveCount(puzzle,route);
   const stars=scoreRoute(moves,optimal);
   const records=dailyDate?store.daily:store.stars, key=dailyDate||levelIndex;
   const firstClear=!dailyDate && !records[key];
