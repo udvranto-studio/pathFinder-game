@@ -1,6 +1,9 @@
 "use strict";
 
 const effects = {
+  descend: {notes:[[920,0,.14],[610,.065,.15],[385,.13,.14]],volume:.052},
+  emerge: {notes:[[575,0,.14],[865,.055,.19],[1440,.11,.19]],volume:.048},
+  rewind: {notes:[[770,0,.16],[480,.08,.22],[720,.19,.18]],volume:.04},
   start: {notes:[[392,0,.14],[523,.065,.17]]},
   play: {notes:[[392,0,.11],[523,.055,.13],[659,.11,.16],[784,.17,.24]], cooldown:.15, waveform:"triangle", volume:.095},
   select: {notes:[[494,0,.06],[659,.035,.09]], cooldown:.06, volume:.065},
