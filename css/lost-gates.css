@@ -116,3 +116,38 @@
 .marked[aria-disabled="true"] .corner-posts { opacity:0; }
 .marked[aria-disabled="true"] .obstacle-surface { opacity:1; }
 .marked[aria-disabled="true"] .mark { transform:none; }
+
+/* Reversible transitions follow paint()'s route-derived aria-disabled.
+   No delayed callbacks survive a reset or a change of board. */
+@media (prefers-reduced-motion:no-preference) {
+  .corner-posts { transition:opacity 110ms 320ms; }
+  .corner-posts i {
+    transform-origin:bottom;
+    transition:transform 130ms ease-out 320ms;
+  }
+  .marked[aria-disabled="true"] .corner-posts {
+    transition-delay:0ms;
+    animation:post-tremor 95ms ease-out;
+  }
+  .marked[aria-disabled="true"] .corner-posts i {
+    transform:scaleY(.12);
+    transition:transform 100ms ease-in;
+  }
+  .obstacle-surface { transition:opacity 150ms ease-out 265ms; }
+  .obstacle-surface .mark { transition:transform 380ms cubic-bezier(.42,0,.65,1); }
+  .marked[aria-disabled="true"] .obstacle-surface {
+    transition:opacity 210ms ease-in;
+    animation:ground-shade 440ms ease-out;
+  }
+  .marked[aria-disabled="true"] .mark {
+    transition:transform 470ms cubic-bezier(.25,.65,.44,1.16) 90ms;
+  }
+  @keyframes post-tremor {
+    30% { translate:-.7px 0; }
+    65% { translate:.7px 0; }
+  }
+  @keyframes ground-shade {
+    20% { filter:brightness(.76); }
+    100% { filter:brightness(1); }
+  }
+}
