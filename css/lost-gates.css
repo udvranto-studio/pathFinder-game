@@ -103,3 +103,16 @@
   box-shadow:inset 0 .5px #d7e7f28c;
 }
 .contrast .corner-posts i { outline:1px solid #111; }
+
+/* The same .block .mark as a permanent wall, above any visited segment. */
+.obstacle-surface {
+  position:absolute; inset:0; z-index:2;
+  display:grid; place-items:center;
+  border-radius:inherit; overflow:clip; pointer-events:none;
+  opacity:0;
+}
+.obstacle-surface .mark { transform:translateY(110%); }
+.marked[aria-disabled="true"] { cursor:default; }
+.marked[aria-disabled="true"] .corner-posts { opacity:0; }
+.marked[aria-disabled="true"] .obstacle-surface { opacity:1; }
+.marked[aria-disabled="true"] .mark { transform:none; }

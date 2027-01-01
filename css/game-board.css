@@ -172,6 +172,9 @@
   display: grid;
   place-items: center;
   border-radius: 12%;
+  cursor: pointer;
+}
+.cell, .obstacle-surface {
   background:
     radial-gradient(ellipse at 75% 20%, #51412024 0 2%, transparent 3%),
     radial-gradient(ellipse at 22% 67%, #73502823 0 2%, transparent 3%),
@@ -182,9 +185,8 @@
     inset -1px -1px 1px #453a2440,
     0 calc(var(--gap) * .42) 0 var(--tile-edge),
     0 calc(var(--gap) * .56) 0 #241e234d;
-  cursor: pointer;
 }
-.cell:nth-child(3n) { background-position: 9px 4px, -3px 14px, 0 0, 0 0; }
+.cell:nth-child(3n), .cell:nth-child(3n) .obstacle-surface { background-position: 9px 4px, -3px 14px, 0 0, 0 0; }
 .cell:nth-child(2n) { --vein-angle: 220deg; border-radius: 13% 10% 14% 11%; }
 .cell:not(.block):hover { background-color: #fff8b5; background-blend-mode: normal, normal, normal, soft-light; }
 .cell.path { background: linear-gradient(135deg, #9fcfb3, #628f7b); }
@@ -329,7 +331,7 @@
   50% { transform: scale(1.02); }
 }
 .contrast .cell { border: 1px solid #392a25; background: #fff2ce; }
-.contrast .cell.block { background: #737e72; }
+.contrast :is(.cell,.obstacle-surface).block { background: #737e72; }
 .contrast .cell.path { background: #a9f5d4; }
 .contrast .cell.target { background: #21537c; }
 .contrast .segment { background: #006245; box-shadow: 0 0 0 1px white; }

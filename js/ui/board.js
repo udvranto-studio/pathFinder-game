@@ -11,8 +11,9 @@ function gateArt(open=false) {
   return `<span aria-hidden="true" class="wood-gate${open?" open":""}"><i></i><i></i><b></b></span>`;
 }
 
-function cornerPosts() {
-  return '<span class="corner-posts" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+function dynamicObstacle(mark) {
+  return `<span class="corner-posts" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="obstacle-surface block" aria-hidden="true">${mark}</span>`;
 }
 
 function boardMarkup(board) {
@@ -20,12 +21,15 @@ function boardMarkup(board) {
   const {name,items:[prize,wall,goal],terrain}=currentKit();
   const names={P:"Purple diamond portal",O:"Orange star portal",L:prize+" checkpoint",T:"Wooden drawbridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
+  const mark='<span class="mark" aria-hidden="true"></span>';
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(board.links.has(i)?portalArt(tile):tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?cornerPosts():"")+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'>'+
+      (tile==="T"?dynamicObstacle(mark):mark)+
+      (board.links.has(i)?portalArt(tile):tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
