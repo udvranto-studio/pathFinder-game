@@ -33,7 +33,11 @@ test("campaign boards, hints and progression",()=>{
   const run=loadGame();
   const game=run("({chapters,levels,store,campaignRows,boardData,solution,neighbors,levelTimeLimit,unlocked,campaignIndex,campaignStats})");
   assert.equal(game.chapters.length,6);
-  assert.equal(game.levels.length,60);
+  assert.equal(game.levels.length,70);
+  assert.deepEqual(Array.from(game.chapters,c=>c.levels.length),[10,10,10,10,20,10]);
+  const timers=[[10,60,5],[10,120,6],[10,180,10],[10,270,0],[20,300,5],[10,270,10]]
+    .flatMap(([size,base,step])=>Array.from({length:size},(_,j)=>1000*(base+j*step)));
+  const preserved=[];
   for(const [i,[name,rows]] of game.levels.entries()) {
     assert.equal(game.campaignIndex(),i);
     assert.ok(game.unlocked(i));
@@ -47,11 +51,16 @@ test("campaign boards, hints and progression",()=>{
     assert.ok(route.every((n,k)=>board.tiles[n]!=="#" && (!k||board.links.get(route[k-1])===n||game.neighbors(route[k-1],board.n).includes(n))));
     const prefix=route.slice(0,board.links.has(route[1])?3:2);
     assert.equal(game.solution(board,prefix)[0],prefix.at(-1));
-    assert.equal(game.levelTimeLimit(i),1000*([60,120,180,270,300,270][Math.floor(i/10)]+i%10*[5,6,10,0,5,10][Math.floor(i/10)]));
+    assert.equal(game.levelTimeLimit(i),timers[i]);
+    if(i<50 || i>=60) preserved.push([name,rows,game.levels[i][2],board.tiles,timers[i],
+      run("levelInfo["+i+"].chapter.name"),run("moveCount")(board,route)]);
     game.store.stars[i]=3;
   }
-  assert.equal(game.campaignStats().stars,180);
-  assert.equal(game.campaignIndex(),59);
+  // Snapshot of the 60 original puzzles at 13f2eda, including generated checkpoints.
+  assert.equal(require("node:crypto").createHash("sha256").update(JSON.stringify(preserved)).digest("hex"),
+    "c6aeeef3fe9d02b197dea0d958620cbf4ab61feb2130f513d1c4fb415b0d9d67");
+  assert.equal(game.campaignStats().stars,210);
+  assert.equal(game.campaignIndex(),69);
 });
 
 test("existing progress, settings, unlocks and scoring",()=>{
@@ -68,7 +77,7 @@ test("existing progress, settings, unlocks and scoring",()=>{
 test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge timing",()=>{
   const run=loadGame();
   const {levels,boardData,solution,neighbors}=run("({levels,boardData,solution,neighbors})");
-  for(const [name,rows,mode] of levels.slice(30,50)) {
+  for(const [name,rows,mode] of levels.slice(30,60)) {
     const board=boardData(rows), {tiles,start,n,keyCell}=board;
     assert.ok(rows.every(row=>row.length===n),name);
     const path=solution(board,[start]);
@@ -98,10 +107,10 @@ test("Lost Gates routes handle alternate entries, shortcuts, seals and bridge ti
   }
 });
 
-test("play all twenty key puzzles with hints, undo the key and advance to Mystic Passage",()=>{
+test("play all thirty key puzzles with hints, undo the key and advance to Mystic Passage",()=>{
   const run=loadGame({stars:{29:3}});
   run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}");
-  for(let i=30;i<50;i++) {
+  for(let i=30;i<60;i++) {
     assert.ok(run("unlocked("+i+")"));
     run("start("+i+")");
     const path=run("solution(puzzle,route)");
@@ -142,7 +151,7 @@ test("each drawbridge spans its path and the new routes grow in length",()=>{
   const run=loadGame();
   const {levels,boardData,solution,neighbors,boardMarkup}=run("({levels,boardData,solution,neighbors,boardMarkup})");
   let moves=0;
-  for(const [name,rows] of levels.slice(39,50)) {
+  for(const [name,rows] of levels.slice(39,60)) {
     const board=boardData(rows), {tiles,n,start}=board;
     const span=tiles.indexOf("T");
     const exits=neighbors(span,n).filter(i=>tiles[i]!=="#");
@@ -190,7 +199,7 @@ test("portal pairs are bidirectional, independent, single-use actions",()=>{
 
 test("Mystic Passage requires each pair and its key mechanics",()=>{
   const {levels,boardData,solution,moveCount,neighbors}=loadGame()("({levels,boardData,solution,moveCount,neighbors})");
-  for(const [j,[name,rows]] of levels.slice(50).entries()) {
+  for(const [j,[name,rows]] of levels.slice(60).entries()) {
     const b=boardData(rows);
     assert.equal(b.n,j<3?7:8);
     assert.ok(rows.every(row=>row.length===b.n));
@@ -223,10 +232,10 @@ test("Mystic Passage requires each pair and its key mechanics",()=>{
 });
 
 test("play Mystic Passage with adjacent hints, restore locks and replay the finale",()=>{
-  const stars=Object.fromEntries(Array.from({length:50},(_,i)=>[i,3]));
-  const run=loadGame({stars,lostGatesV1:{},tidalBridgesV1:{}});
+  const stars=Object.fromEntries(Array.from({length:60},(_,i)=>[i,3]));
+  const run=loadGame({stars,lostGatesV1:{},tidalBridgesV1:{},mysticPassageV1:{},campaign70V1:{}});
   run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}; updateStatus=()=>{}");
-  for(let i=50;i<60;i++) {
+  for(let i=60;i<70;i++) {
     assert.ok(run(`unlocked(${i}) && campaignIndex()===${i}`));
     run(`start(${i})`);
     const moves=run("optimal");
@@ -247,9 +256,9 @@ test("play Mystic Passage with adjacent hints, restore locks and replay the fina
       }
     }
     assert.ok(run('screen==="complete" && result.stars===3 && result.moves===optimal'));
-    assert.equal(run('main.innerHTML.includes("Next Level")'),i<59);
+    assert.equal(run('main.innerHTML.includes("Next Level")'),i<69);
   }
-  assert.ok(run('main.innerHTML.includes("All levels complete") && menuActions().includes("Replay Finale") && campaignIndex()===59'));
+  assert.ok(run('main.innerHTML.includes("All levels complete") && menuActions().includes("Replay Finale") && campaignIndex()===69'));
 });
 
 test("old slots are archived once without touching daily records or earned progress",()=>{
@@ -262,10 +271,10 @@ test("old slots are archived once without touching daily records or earned progr
   assert.ok(reload('unlocked(51) && store.bestTimes[50]===400 && store.daily["2026-01-01"]===3 && store.contrast && !store.sound'));
 });
 
-test("all 60 optimal routes play through the engine with three stars",()=>{
+test("all 70 optimal routes play through the engine with three stars",()=>{
   const run=loadGame();
   run("refresh=()=>{}; beginTimer=()=>{}; playEffect=()=>{}; launchFireworks=()=>{}; updateStatus=()=>{}");
-  for(let i=0;i<60;i++) {
+  for(let i=0;i<70;i++) {
     run(`start(${i})`);
     const path=run("solution(puzzle,route)");
     const links=run("puzzle.links");
@@ -276,5 +285,67 @@ test("all 60 optimal routes play through the engine with three stars",()=>{
     }
     assert.ok(run('screen==="complete" && result.stars===3 && result.moves===optimal'),i+1);
   }
-  assert.equal(run("campaignStats().stars"),180);
+  assert.equal(run("campaignStats().stars"),210);
+});
+
+test("new Master puzzles require every checkpoint and cannot bypass the gate",()=>{
+  const run=loadGame();
+  const {levels,boardData,solution,neighbors}=run("({levels,boardData,solution,neighbors})");
+  for(const [j,[name,rows,mode]] of levels.slice(50,60).entries()) {
+    const b=boardData(rows);
+    assert.equal(mode,"trap");
+    assert.equal(b.n,8);
+    assert.match(b.tiles,/^[.SCDKTG#]+$/);
+    for(const tile of "STKGD") assert.equal(b.tiles.split(tile).length,2);
+    assert.equal(b.checkpoints.length,[9,10,10,11,11,12,12,13,13,14][j]);
+    const path=solution(b,[b.start]);
+    assert.equal(path.length-1,[40,41,42,43,44,45,46,47,48,50][j]);
+    assert.equal(solution({...b,tiles:b.tiles.replace("G","#")},[b.start]),null,name);
+    for(const c of b.checkpoints) {
+      assert.equal(solution({...b,tiles:b.tiles.slice(0,c)+"#"+b.tiles.slice(c+1)},[b.start]),null);
+    }
+    run(`puzzle=boardData(levels[${50+j}][1]); route=[puzzle.start]`);
+    assert.ok(run("lockedFinish(puzzle.end)"));
+    const choices=neighbors(b.start,8).filter(i=>".CKT".includes(b.tiles[i]));
+    assert.ok(choices.length>=2);
+    if(j===1) assert.ok(choices.includes(b.keyCell));
+    assert.ok(path.slice(0,8).some((cell,k)=>{
+      const prefix=path.slice(0,k+1);
+      return neighbors(cell,8).some(i=>i!==path[k+1] && !prefix.includes(i) &&
+        ".CKT".includes(b.tiles[i]) && !solution(b,[...prefix,i]));
+    }),name);
+  }
+});
+
+test("portal saves move once, retain settings and remain gated until The Final Tide",()=>{
+  for(const wins of [0,1,5,10]) {
+    const stars=Object.fromEntries(Array.from({length:50+wins},(_,i)=>[i,1+i%3]));
+    const bestTimes=Object.fromEntries(Object.keys(stars).map(i=>[i,1000+Number(i)]));
+    const saved={stars:{...stars,60:3,69:1},bestTimes:{...bestTimes,60:987,"2026-01-01":123},
+      lostGatesV1:{},tidalBridgesV1:{},mysticPassageV1:{previous:{stars:{50:1}}},
+      daily:{"2026-01-01":2},character:"panda",sound:false,contrast:true};
+    const run=loadGame(saved);
+    assert.equal(run("campaignIndex()"),50);
+    assert.ok(run('unlocked(50) && !unlocked(60) && !unlocked(61) && !unlocked(69)'));
+    assert.ok(run('store.character==="panda" && canSelect("panda") && !store.sound && store.contrast'));
+    assert.ok(run('store.daily["2026-01-01"]===2 && store.bestTimes["2026-01-01"]===123'));
+    assert.ok(run('store.campaign70V1.previous.bestTimes[60]===987 && store.mysticPassageV1.previous.stars[50]===1'));
+    for(let i=0;i<70;i++) {
+      const old=i<50?i:i<60?-1:i-10;
+      assert.equal(run("store.stars")[i],stars[old]);
+      assert.equal(run("store.bestTimes")[i],bestTimes[old]);
+    }
+    run("for(let i=50;i<60;i++) store.stars[i]=3; store.bestTimes[50]=4321; save()");
+    const reload=loadGame(run("store"));
+    assert.equal(reload("JSON.stringify(store)"),run("JSON.stringify(store)"));
+    assert.equal(reload("campaignIndex()"),Math.min(69,60+wins));
+    assert.ok(reload("unlocked(60)"));
+  }
+});
+
+test("unmarked historic scores at both ranges stay archived",()=>{
+  const run=loadGame({stars:{50:3,60:1},bestTimes:{59:123,69:456}});
+  assert.equal(run("campaignStats().total"),0);
+  assert.ok(run("store.mysticPassageV1.previous.bestTimes[59]===123 && store.campaign70V1.previous.bestTimes[69]===456"));
+  assert.ok(run("!Object.keys(store.bestTimes).length"));
 });
