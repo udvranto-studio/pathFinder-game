@@ -19,7 +19,12 @@ function save() {
   catch {return false;}
 }
 
-function unlocked(i) {return i===0 || !!store.stars[i-1];}
+function unlocked(i) {
+  if(i===0) return true;
+  if(!store.stars[i-1]) return false;
+  // Migrated portal wins cannot open later nodes across a gap in the campaign.
+  return levelInfo[i]?.chapter!==mysticPassage || i<=campaignIndex();
+}
 function campaignIndex() {
   const next=levels.findIndex((_,i)=>!store.stars[i]);
   return next<0?levels.length-1:next;
@@ -57,18 +62,32 @@ function archiveLegacyScores(version,first,last) {
     }
   }
   store[version]={previous};
-  save();
+  return true;
 }
 
 function restoreProgress() {
   store.bestTimes ??= {};
-  archiveLegacyScores("lostGatesV1",32,40);
-  archiveLegacyScores("tidalBridgesV1",41,50);
-  archiveLegacyScores("mysticPassageV1",51,60);
+  let changed=archiveLegacyScores("lostGatesV1",32,40);
+  changed=archiveLegacyScores("tidalBridgesV1",41,50) || changed;
+  if(!store.campaign70V1) {
+    // Only saves already marked by the portal release own slots 50–59.
+    // Archive older campaigns at both ranges before moving any records.
+    archiveLegacyScores("mysticPassageV1",51,60);
+    archiveLegacyScores("campaign70V1",61,70);
+    for(const field of ["stars","bestTimes"]) {
+      for(let i=50;i<60;i++) {
+        if(store[field][i]===undefined) continue;
+        store[field][i+10]=store[field][i];
+        delete store[field][i];
+      }
+    }
+    changed=true;
+  }
   // Keep earned progress and preferences, but discard unfinished attempts from older saves.
   if("drafts" in store || "draftRemaining" in store) {
     delete store.drafts;
     delete store.draftRemaining;
-    save();
+    changed=true;
   }
+  if(changed) save();
 }
