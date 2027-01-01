@@ -84,7 +84,7 @@ function coastalMap(nextIndex) {
           <path class="coast-line-trail" d="${line}"></path>
         </svg>
         ${stops.map(({level,i,x,y})=>{
-          const stars=store.stars[i]||0, open=unlocked(i);
+          const open=unlocked(i), stars=open ? store.stars[i]||0 : 0;
           const next=i===nextIndex && open && !stars;
           const state=stars?stars+" of 3 stars":open?(next?"Next":"Play"):"Locked";
           return `<div class="coast-stop" style="--x:${x}%;--y:${y}%">
