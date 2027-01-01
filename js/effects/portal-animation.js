@@ -1,20 +1,36 @@
 "use strict";
 
 function portalArt(symbol) {
-  const ornament=symbol==="P"?"M50 0 61 12 50 24 39 12Z":"M50 0 54 8 64 9 57 16 59 25 50 20 41 25 43 16 36 9 46 8Z";
+  const ornament=symbol==="P"
+    ? `<path d="M50 -3 54 5 61 9 54 13 50 21 46 13 39 9 46 5Z"/>
+       <path fill="#fffbe2" d="M50 -2 53 6 59 9 50 10 41 9 47 6Z"/>
+       <path fill="#ea8108" d="M50 10 59 9 54 12 50 19Z"/>`
+    : `<path d="M50 -3 54 5 63 6 56 12 58 21 50 16 42 21 44 12 37 6 46 5Z"/>
+       <path fill="#fffbe2" d="M50 0 53 7 60 7 50 10 40 7 47 7Z"/>
+       <path fill="#e78008" d="M50 10 60 7 55 12 57 19 50 15 43 19Z"/>`;
+  // Taper the five arms into a luminous core. Keep the crest fixed as they turn.
+  const arms=[0,72,144,216,288].map(angle=>`
+    <g transform="rotate(${angle} 50 50)">
+      <path opacity=".22" d="M50 50C58 54 51 66 40 61C19 52 31 17 63 16C39 20 26 48 42 56C50 60 56 53 50 50"/>
+      <path d="M50 50C58 54 50 65 40 60C21 51 31 19 61 17C36 21 25 50 42 58C50 62 57 54 50 50"/>
+      <path opacity=".7" d="M29 47Q24 19 57 14Q26 20 29 47"/>
+    </g>`).join("");
   return `<span class="rift" aria-hidden="true">
     <svg viewBox="0 0 100 100">
-      <g class="vortex" fill="none" stroke="currentColor" stroke-linecap="round">
-        <path stroke-width="5" d="M19 51C18 14 81 10 81 50S24 84 30 48C34 25 72 32 63 54Q57 66 48 56"/>
-        <path stroke-width="2" d="M18 63Q37 99 72 76M42 29Q69 18 78 48M37 46Q32 67 58 67"/>
+      <g class="vortex" fill="currentColor">${arms}</g>
+      <g class="motes" fill="currentColor">
+        <path d="M16 43l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z
+                 M74 22l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z
+                 M36 76l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z
+                 M73 73l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="2.3"
+          d="M30 22h.1M40 27h.1M62 18h.1M84 52h.1M78 59h.1M21 62h.1M53 85h.1M63 69h.1"/>
+        <path stroke="currentColor" stroke-linecap="round" stroke-width="1.2"
+          d="M23 33h.1M29 37h.1M32 67h.1M22 58h.1M68 73h.1M79 41h.1M60 24h.1M47 18h.1M43 78h.1M52 72h.1M71 57h.1"/>
       </g>
-      <g class="motes" fill="#fff5ac">
-        <circle cx="12" cy="25" r="3"/><circle cx="90" cy="74" r="3"/><circle cx="23" cy="87" r="2"/>
-        <path d="M79 6l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
-      </g>
-      <path d="${ornament}" stroke="#82410b" stroke-width="2" fill="#ffda55"/>
-      <path d="${ornament}" transform="translate(20 5) scale(.6)" fill="#fffbd2"/>
+      <g class="crest" fill="#ffcd30">${ornament}</g>
     </svg>
+    <i class="portal-flare"></i>
   </span>`;
 }
 
@@ -22,7 +38,7 @@ let portalFlight=null;
 function cancelPortal() {
   if(!portalFlight) return;
   portalFlight.animation.cancel();
-  portalFlight.tile.classList.remove("casting");
+  portalFlight.tile.classList.remove("casting","emerging");
   portalFlight=null;
 }
 
@@ -39,11 +55,12 @@ function animatePortal(entry,exit,reverse=false) {
   function phase(tile,frames,duration,next) {
     tile.append(avatar);
     tile.classList.add("casting");
+    tile.classList.toggle("emerging",tile.dataset.i===String(exit));
     const animation=avatar.animate(frames,{duration,easing:"ease-in-out"});
     portalFlight={animation,tile,reverse};
     animation.onfinish=()=>{
       if(portalFlight?.animation!==animation) return;
-      tile.classList.remove("casting");
+      tile.classList.remove("casting","emerging");
       portalFlight=null;
       next?.();
     };
