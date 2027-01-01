@@ -120,7 +120,7 @@ Journey across **6 coastal chapters** (**70 handcrafted puzzles**) — from comp
       <td align="center"><code>03:00 – 04:30</code></td>
     </tr>
     <tr><td>04 · Expert<br />The Lost Gates</td><td>Keys, gates and sealed checkpoints</td><td>31–40</td><td>6×6–7×7</td><td>4–7</td><td>04:30</td></tr>
-    <tr><td>05 · Master<br />Tidal Bridges</td><td>Wooden drawbridges rise when you collect the key</td><td>41–60</td><td>7×7–8×8</td><td>7–14</td><td>05:00–06:35</td></tr>
+    <tr><td>05 · Master<br />Tidal Bridges</td><td>Collecting the key raises an obstacle on the tile with four posts</td><td>41–60</td><td>7×7–8×8</td><td>7–14</td><td>05:00–06:35</td></tr>
     <tr><td>06 · Legendary<br />Mystic Passage</td><td>Match diamonds or stars to teleport once per pair</td><td>61–70</td><td>7×7–8×8</td><td>4–10</td><td>04:30–06:00</td></tr>
   </tbody>
 </table>
@@ -283,6 +283,8 @@ PathFinder uses plain JavaScript and CSS. Open `index.html` directly for offline
 | Mystic Passage | 61–70 | [mystic-passage.js](js/levels/mystic-passage.js) |
 
 Use exactly two `P` tiles for a purple diamond pair and two `O` tiles for an orange star pair. Give each endpoint its own cell. The solver expands one adjacent input at a time. A portal edge adds both cells to the visited mask, so the pair cannot trigger again. [Route helpers](js/core/portal.js) count that edge as one move and exclude the jump from the painted trail.
+
+Starting at Level 40, four dark corner posts mark a walkable tile. Collecting the key opens the gate and raises your character’s usual obstacle there. Undo past the key to lower it.
 
 Tidal Bridges continues along a single path through Level 60. Teleportation begins at Level 61 in Mystic Passage. The original portal puzzles retain their timers and layouts.
 

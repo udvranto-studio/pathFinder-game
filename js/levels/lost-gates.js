@@ -1,8 +1,8 @@
 "use strict";
 
-// K opens G and sealed checkpoints (L), but closes the striped bridge (T).
+// K opens G and sealed checkpoints (L), but blocks the marked tile (T).
 const lostGates = {
-  name:"Expert", title:"The Lost Gates", description:"Time your key pickup to open gates, unlock checkpoints and cross the last bridge.",
+  name:"Expert", title:"The Lost Gates", description:"Keys open gates and sealed checkpoints. Watch for four posts in the final puzzle.",
   terrain:"deep",
   timeSeconds: { base:270, perLevel:0 },
   checkpoints: { base:4, every:1 },

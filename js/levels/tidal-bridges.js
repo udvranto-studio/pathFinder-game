@@ -1,9 +1,9 @@
 "use strict";
 
-// T is a drawbridge. Cross it before collecting K to open G.
+// T marks a rising obstacle. Cross it before collecting K to open G.
 const tidalBridges = {
   name:"Master", title:"Tidal Bridges", terrain:"deep",
-  description:"Cross the drawbridge before the key raises it.",
+  description:"Cross the tile with four posts before the key blocks it.",
   timeSeconds:{base:300,perLevel:5},
   levels:[
     ["Tidal Crossing", [

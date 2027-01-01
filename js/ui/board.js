@@ -19,7 +19,7 @@ function dynamicObstacle(mark) {
 function boardMarkup(board) {
   const kinds={P:"portal",O:"portal amber",L:"checkpoint sealed",T:"marked",K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={P:"Purple diamond portal",O:"Orange star portal",L:prize+" checkpoint",T:"Wooden drawbridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={P:"Purple diamond portal",O:"Orange star portal",L:prize+" checkpoint",T:"Marked tile, walkable",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const mark='<span class="mark" aria-hidden="true"></span>';
   const cells=[...board.tiles].map((tile,i)=>{
@@ -46,10 +46,11 @@ function paint(boardNode,board,steps,nextHint=-1) {
     const tile=board.tiles[i];
     if(tile==="L" || tile==="T") {
       const blocked=keyBlocks(tile,visited.has(board.keyCell));
-      const label=tile==="T"?"wooden drawbridge":currentKit().items[0]+" checkpoint";
+      const label=tile==="T"
+        ? (blocked?"Raised obstacle, blocked, "+currentKit().items[1]:"Marked tile, walkable")
+        : (blocked?"Locked ":"Open ")+currentKit().items[0]+" checkpoint";
       el.setAttribute("aria-disabled",String(blocked));
-      const state=tile==="T"?(blocked?"Raised ":"Walkable "):(blocked?"Locked ":"Open ");
-      el.setAttribute("aria-label",state+label+", row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
+      el.setAttribute("aria-label",label+", row "+(Math.floor(i/board.n)+1)+", column "+(i%board.n+1));
     }
     if(tile==="G") {
       const open=visited.has(board.keyCell);
@@ -120,7 +121,7 @@ const keyGuides={
   crossing:["Key & Lock","Find the key. Leave a path back to the gate.","Gate open. Collect the remaining checkpoints."],
   shortcut:["Shortcut","The gate is optional. Use the key for a shorter route.","Shortcut open. Aim for three stars."],
   seal:["Sealed checkpoints","One key unlocks every padlocked item.","Seals lifted. Collect every checkpoint."],
-  trap:["Key or Trap","The key opens the gate and raises the drawbridge.","Gate open, bridge raised. Undo past the key to lower it."]
+  trap:["Key or Trap","The key opens the gate but raises an obstacle on the tile with four posts.","Gate open. The marked tile is now blocked."]
 };
 
 function refresh() {

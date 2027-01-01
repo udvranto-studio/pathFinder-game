@@ -45,7 +45,7 @@ function show(next) {
       <li>Move toward the previous tile to retrace one step, or press Backspace to undo even around a corner.</li>
       <li>Move along tile edges and visit each tile at most once. Avoid tiles marked with ${currentKit().items[1].toLowerCase()} obstacles.</li>
       <li>Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the destination.</li>
-      <li>Keys open gates and sealed items. Cross a wooden bridge before the key raises it.</li>
+      <li>Keys open gates and sealed items. Cross the tile with four dark posts before picking up the key. An obstacle rises there when you collect it.</li>
       <li>Enter either matching diamond or star portal to jump once per pair. Both tiles count as visited in one move. Start a new drag at the exit. Undo restores the pair.</li>
       <li>Use Undo to remove your last step, Undo all or Restart to clear the route, or Hint to see a possible next step.</li>
       <li>The countdown starts when a level opens. Finish before it runs out; your best completion time is saved for each level.</li>
