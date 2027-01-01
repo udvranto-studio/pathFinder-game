@@ -64,6 +64,7 @@ function restoreProgress() {
   store.bestTimes ??= {};
   archiveLegacyScores("lostGatesV1",32,40);
   archiveLegacyScores("tidalBridgesV1",41,50);
+  archiveLegacyScores("mysticPassageV1",51,60);
   // Keep earned progress and preferences, but discard unfinished attempts from older saves.
   if("drafts" in store || "draftRemaining" in store) {
     delete store.drafts;

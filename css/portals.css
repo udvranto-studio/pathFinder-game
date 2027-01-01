@@ -1,0 +1,62 @@
+.coast-region:nth-of-type(6) { --shore:#ecd3ff; --water:#312464; --land:#7453ad; }
+@media (min-width:761px) {
+  .coast-jumps { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+.terrain-mystic {
+  --sand-light:#d9d2ff; --sand-dark:#8985c1; --tile-edge:#494080;
+}
+.island-stage.terrain-mystic {
+  --stratum-light:#876dd4; --stratum-mid:#43377a; --stratum-dark:#22194d;
+  background:radial-gradient(ellipse at 55% 65%,#567ee0,#4f3296 43%,#171541 78%);
+  border-color:#9173d5;
+}
+.portal { --light:#f5dfff; --aura:#be73ff; --energy:#7c1cff; --depth:#240846; }
+.portal.amber { --light:#fff9bc; --aura:#ffb341; --energy:#ef5100; --depth:#591608; }
+.board .portal:not(.path), .board .portal.casting {
+  background:radial-gradient(circle,var(--energy),var(--depth) 69%);
+}
+.rift {
+  position:absolute; inset:0; pointer-events:none; color:var(--light);
+  filter:drop-shadow(0 0 3px var(--aura));
+}
+.rift::before,.rift::after {
+  content:""; position:absolute; inset:8%; border-radius:50%;
+  background:conic-gradient(#fff7b8,#e79321 14%,#fff7be 23%,#b2550a 38%,#ffd559,#fff6c1 61%,#c16c11 73%,#ffe768,#fff7b8);
+  box-shadow:0 2px 1px #612704,inset 0 0 1px #fff;
+}
+.rift::after {
+  inset:14%;
+  background:radial-gradient(circle,var(--depth) 10%,var(--energy) 50%,var(--aura) 75%);
+  box-shadow:inset 0 0 5px 2px var(--depth);
+}
+.rift svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; overflow:visible; }
+.vortex,.motes { transform-origin:50% 50%; }
+.vortex { filter:drop-shadow(0 0 3px currentColor); }
+.portal.path:not(.casting) .rift { opacity:.46; filter:grayscale(.7); }
+.portal.path:not(.casting) :is(.motes,.vortex) { display:none; }
+.contrast .board .portal { outline:2px solid white; }
+.board .portal.hinted { outline:3px solid #ffea54; outline-offset:-2px; }
+@media (prefers-reduced-motion:no-preference) {
+  .portal:not(.path) .vortex { animation:swirl 4s linear infinite; }
+  .portal:not(.path) .motes { animation:swirl 7s linear infinite reverse; }
+  .portal:not(.path) .rift::before { animation:swirl 9s linear infinite; }
+  .portal:not(.path) .rift { animation:shimmer 3s ease-in-out infinite; }
+  .portal.casting .rift { filter:brightness(1.45) drop-shadow(0 0 7px var(--aura)); }
+  .portal.casting .motes { animation:burst .32s ease-out both; }
+  .portal.casting .rift::before { animation:burst .32s ease-out both; }
+}
+@keyframes swirl { 50% { transform:rotate(180deg) scale(.92); } to { transform:rotate(360deg); } }
+@keyframes shimmer { 50% { filter:brightness(1.16) drop-shadow(0 0 6px var(--aura)); } }
+@keyframes burst { from { transform:scale(.52); } to { transform:scale(1.5); opacity:0; } }
+.portal-guide {
+  display:block; background:linear-gradient(120deg,#392965,#151c40); border-color:#8572ba;
+}
+.portal-guide .pairs { display:flex; gap:8px; margin-top:6px; font-size:.8rem; color:#ead0ff; }
+.pairs span+span { color:#ffce8f; }
+.pairs b { color:white; }
+@media(max-width:760px) {
+  .game-layout:has(.portal-guide) {
+    grid-template-areas:"heading" "notice" "time" "stats" "stage" "buttons" "guide" "records" "pieces";
+  }
+  .portal-guide h2 { font-size:.94rem; }
+}

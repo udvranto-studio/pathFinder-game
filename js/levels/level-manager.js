@@ -2,7 +2,7 @@
 
 // Keep chapter order stable: saves and daily puzzles use zero-based level indices.
 const originalChapters = [firstTrails, markedRoutes, deepTerrain];
-const chapters = [...originalChapters, lostGates, tidalBridges];
+const chapters = [...originalChapters, lostGates, tidalBridges, mysticPassage];
 // Preserve the original daily schedule when the campaign grows.
 const dailyCount = originalChapters.reduce((sum,chapter)=>sum+chapter.levels.length,0);
 const levels = chapters.flatMap(chapter=>chapter.levels);
@@ -19,7 +19,7 @@ function levelTimeLimit(index) {
 function campaignRows(rows,index) {
   const board=boardData(rows);
   const {chapter,step}=levelInfo[index];
-  if(board.keyCell>=0) return rows; // Hand-authored key routes have fixed checkpoints.
+  if(board.keyCell>=0 || board.links.size) return rows; // Hand-authored special routes have fixed checkpoints.
   const {base,every}=chapter.checkpoints;
   const target=base+Math.floor(step/every);
   if(board.checkpoints.length>=target) return rows;

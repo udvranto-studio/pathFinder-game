@@ -24,16 +24,16 @@ function drawbridgeArt(board,i) {
 }
 
 function boardMarkup(board) {
-  const kinds={L:"checkpoint sealed",T:"bridge",K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
+  const kinds={P:"portal",O:"portal amber",L:"checkpoint sealed",T:"bridge",K:"key-tile",G:"gate-tile",S:"start",D:"target",C:"checkpoint","#":"block"};
   const {name,items:[prize,wall,goal],terrain}=currentKit();
-  const names={L:prize+" checkpoint",T:"Wooden drawbridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
+  const names={P:"Purple diamond portal",O:"Orange star portal",L:prize+" checkpoint",T:"Wooden drawbridge",K:"Golden key",G:"Gate",S:name,D:goal+" finish",C:prize+" checkpoint","#":wall+" (blocked)",".":terrain};
 
   const cells=[...board.tiles].map((tile,i)=>{
     const position=' data-i="'+i+'"';
     const focus=tile==="#"?'aria-disabled="true"':'tabindex="'+(i===board.start?0:-1)+'"';
     const role=' role="gridcell" '+focus+' aria-label="'+names[tile]+', row '+(Math.floor(i/board.n)+1)+', column '+(i%board.n+1)+'"';
     const turtle=tile==="S"?'<img class="avatar" src="./assets/turtle.svg" alt="" draggable="false">':"";
-    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?drawbridgeArt(board,i):"")+turtle+'</div>';
+    return '<div class="cell '+(kinds[tile]||"")+'"'+position+role+'><span class="mark" aria-hidden="true"></span>'+(board.links.has(i)?portalArt(tile):tile==="D"?finishMarker():tile==="G"?gateArt():tile==="L"?'<span class="wood-gate seal" aria-hidden="true"><b></b></span>':tile==="T"?drawbridgeArt(board,i):"")+turtle+'</div>';
   });
   const rows=Array.from({length:board.n},(_,i)=>'<div role="row" style="display:contents">'+cells.slice(i*board.n,(i+1)*board.n).join("")+'</div>');
   return '<div class="board" style="--n:'+board.n+'" role="grid" aria-label="Puzzle grid" aria-describedby="grid-help">'+rows.join("")+'</div>';
@@ -41,7 +41,7 @@ function boardMarkup(board) {
 function paint(boardNode,board,steps,nextHint=-1) {
   const cells=[...boardNode.querySelectorAll(".cell")];
   const turtle=boardNode.querySelector(".avatar"),current=cells[steps.at(-1)];
-  if(turtle&&current&&turtle.parentElement!==current) current.append(turtle);
+  if(!portalFlight&&turtle&&current&&turtle.parentElement!==current) current.append(turtle);
   const visited=new Set(steps);
   const ready=board.checkpoints.every(i=>visited.has(i));
   cells[board.end].classList.toggle("finish-ready",ready);
@@ -73,6 +73,7 @@ function paint(boardNode,board,steps,nextHint=-1) {
   const side=(boardNode.clientWidth-gap*(board.n+1))/board.n;
   const center=i=>[gap+side/2+(i%board.n)*(gap+side),gap+side/2+Math.floor(i/board.n)*(gap+side)];
   steps.slice(1).forEach((cell,index)=>{
+    if(isJump(board,steps[index],cell)) return;
     const [x,y]=center(cell), [prevX,prevY]=center(steps[index]);
     const segment=document.createElement("span");
     const thickness=Math.max(6,side*.18);
@@ -138,13 +139,17 @@ function refresh() {
   }
   paint(board,puzzle,route,hint);
   board.querySelector('[aria-invalid="true"]')?.removeAttribute("aria-invalid");
-  document.querySelector("#moves").textContent=route.length-1;
+  document.querySelector("#moves").textContent=moveCount(puzzle,route);
   renderTimer();
   document.querySelector("#undo").disabled=route.length===1;
   document.querySelector("#undo-all").disabled=route.length===1;
   document.querySelector("#restart").disabled=route.length===1;
   const left=puzzle.checkpoints.filter(i=>!route.includes(i)).length;
   renderCollected();
+  for(const symbol of ["P","O"]) {
+    const indicator=main.querySelector("#pair-"+symbol);
+    if(indicator) indicator.textContent=route.includes(puzzle.tiles.indexOf(symbol))?"Used":"Available";
+  }
   if(puzzle.keyCell>=0) {
     const open=route.includes(puzzle.keyCell);
     document.querySelector("#key-count").textContent=open?"1":"0";
@@ -153,7 +158,7 @@ function refresh() {
     guide.classList.toggle("unlocked",open);
     guide.dataset.mode=mode;
     const [heading,before,after]=keyGuides[mode];
-    guide.querySelector("h2").textContent=heading;
+    if(!puzzle.links.size) guide.querySelector("h2").textContent=heading;
     document.querySelector("#gate-status").textContent=open?after:before;
   }
   const instruction=route.length===1?"Drag from Start or tap an adjacent tile.":"Keep drawing from the end of the route.";

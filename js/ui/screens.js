@@ -1,6 +1,7 @@
 "use strict";
 
 function show(next) {
+  cancelPortal();
   clearCheckpointFlights();
   clearTimeout(noticeTimer);
   pendingNotice=null;
@@ -44,6 +45,8 @@ function show(next) {
       <li>Move toward the previous tile to retrace one step, or press Backspace to undo even around a corner.</li>
       <li>Move along tile edges and visit each tile at most once. Avoid tiles marked with ${currentKit().items[1].toLowerCase()} obstacles.</li>
       <li>Collect all the ${currentKit().items[0].toLowerCase()} checkpoints before reaching the destination.</li>
+      <li>Keys open gates and sealed items. Cross a wooden bridge before the key raises it.</li>
+      <li>Enter either matching diamond or star portal to jump once per pair. Both tiles count as visited in one move. Start a new drag at the exit. Undo restores the pair.</li>
       <li>Use Undo to remove your last step, Undo all or Restart to clear the route, or Hint to see a possible next step.</li>
       <li>The countdown starts when a level opens. Finish before it runs out; your best completion time is saved for each level.</li>
     </ol><p class="copy">Earn three stars with a shortest valid route, two within two moves of it, or one for any other valid route. Checkpoints steadily increase as you progress.</p><button class="action" data-go="levels">Choose a level</button></div></section>`;
@@ -75,7 +78,7 @@ function show(next) {
     const bestTime=store.bestTimes[dailyDate||levelIndex];
     const stars=(dailyDate?store.daily[dailyDate]:store.stars[levelIndex])||0;
     const badge=dailyDate?dailyDate:"Level "+(levelIndex+1)+" · "+levelInfo[levelIndex].chapter.name;
-    main.innerHTML=`<section class="game game-layout${puzzle.keyCell>=0?" key-level":""}">
+    main.innerHTML=`<section class="game game-layout${puzzle.keyCell>=0 || puzzle.links.size?" key-level":""}">
       <header class="game-head">
         <button class="back" data-go="levels" aria-label="Back to levels">‹</button>
         <div class="level-heading">
@@ -114,7 +117,15 @@ function show(next) {
             <strong><span id="key-count">0</span>/1</strong>
           </div>`:""}
         </div>
-        ${puzzle.keyCell>=0?`<section class="key-guide">
+        ${puzzle.links.size?`<section class="key-guide portal-guide">
+          <h2>Teleport portals</h2>
+          <p>Enter either matching portal to jump once per pair.</p>
+          <div class="pairs" role="status">
+            <span>◆ Purple <b id="pair-P"></b></span>
+            ${puzzle.links.size>2?'<span>★ Orange <b id="pair-O"></b></span>':""}
+          </div>
+          ${puzzle.keyCell>=0?'<p id="gate-status" role="status"></p>':""}
+        </section>`:puzzle.keyCell>=0?`<section class="key-guide">
           <div><h2>Key &amp; Lock</h2><p id="gate-status" role="status"></p></div>
           <div class="gate-demo" aria-hidden="true">
             <span>${gateArt()}Locked</span>→<span>${gateArt(true)}Unlocked</span>
@@ -135,6 +146,7 @@ function show(next) {
       </aside>
     </section>`;
     refresh();
+    if(levelIndex===50) updateStatus("Enter a diamond portal to jump to its twin. Start a new drag at the exit.");
     beginTimer();
   }
   if(next==="timeout") {
